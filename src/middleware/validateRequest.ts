@@ -6,6 +6,7 @@ interface RequestSchemas {
   body?: ZodSchema;
   query?: ZodSchema;
   params?: ZodSchema;
+  paramStatusCode?: number;
 }
 
 export function validateRequest(schemas: RequestSchemas) {
@@ -27,7 +28,11 @@ export function validateRequest(schemas: RequestSchemas) {
           field: issue.path.join("."),
           message: issue.message,
         }));
-        next(new AppError("Validation failed", 400, issues));
+        const isParamError = schemas.params && !schemas.body && !schemas.query;
+        const statusCode = isParamError && schemas.paramStatusCode ? schemas.paramStatusCode : 400;
+        const message = statusCode === 404 ? "Requested resource not found" : "Validation failed";
+        const code = statusCode === 404 ? "RESOURCE_NOT_FOUND" : "VALIDATION_ERROR";
+        next(new AppError(message, statusCode, issues, code));
       } else {
         next(error);
       }

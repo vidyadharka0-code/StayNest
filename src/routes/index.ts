@@ -1,6 +1,10 @@
 import { Router } from "express";
 import healthRoutes from "./health.routes.js";
 import authRoutes from "./auth.routes.js";
+import floorRoutes from "./floor.routes.js";
+import roomRoutes from "./room.routes.js";
+import bedRoutes from "./bed.routes.js";
+import dashboardRoutes from "./dashboard.routes.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
@@ -22,6 +26,20 @@ router.get("/", (_req, res) => {
           status: "GET /api/auth/status",
           changePassword: "POST /api/auth/change-password",
         },
+        floors: {
+          list: "GET /api/floors",
+          rooms: "GET /api/floors/:floorId/rooms",
+        },
+        rooms: {
+          details: "GET /api/rooms/:roomId",
+          beds: "GET /api/rooms/:roomId/beds",
+        },
+        beds: {
+          details: "GET /api/beds/:bedId",
+        },
+        dashboard: {
+          summary: "GET /api/dashboard/summary",
+        },
       },
     },
     "StayNest API Gateway"
@@ -31,5 +49,9 @@ router.get("/", (_req, res) => {
 // Mount modular sub-routes
 router.use("/", healthRoutes);
 router.use("/auth", authRoutes);
+router.use("/floors", floorRoutes);
+router.use("/rooms", roomRoutes);
+router.use("/beds", bedRoutes);
+router.use("/dashboard", dashboardRoutes);
 
 export default router;

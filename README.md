@@ -34,3 +34,15 @@ StayNest is a high-performance, purpose-built operations and room management sys
 5. [FLOOR_AND_ROOM_CONFIGURATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/FLOOR_AND_ROOM_CONFIGURATION.md): Complete room and bed inventory with full enumeration of all 36 rooms and 128 beds (`101-A` through `409-C`).
 6. [SEED_DATA_PLAN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/SEED_DATA_PLAN.md): Safe, idempotent Prisma database seed plan with zero mock occupants, members, or payments, initializing all 128 beds as `AVAILABLE`.
 7. [TECHNICAL_ARCHITECTURE.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/TECHNICAL_ARCHITECTURE.md): System architecture, technology stack, dynamic dashboard metrics calculation formulas, concurrency safety, and future considerations.
+8. [docs/ROOM_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/ROOM_MANAGEMENT_API.md): Phase 4 RESTful API documentation for Floor, Room, and Bed management endpoints.
+9. [docs/DASHBOARD_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DASHBOARD_API.md): Phase 4 KPI summary API documentation with real-time Prisma aggregations.
+
+---
+
+## 🛠️ Verification & Test Commands
+
+* **Database Verification:** `npm run db:verify`
+* **Authentication Security Tests:** `npm run test:auth`
+* **Phase 4 Room & Bed API Tests:** `npm run test:phase4`
+* **Full Regression Suite:** `npm run test:all`
+* **TypeScript Build:** `npm run build`
