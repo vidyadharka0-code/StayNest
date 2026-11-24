@@ -7,6 +7,7 @@
   "scripts": {
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
+    "db:test": "tsx scripts/test-connection.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
