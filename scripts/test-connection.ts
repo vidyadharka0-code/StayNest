@@ -17,7 +17,6 @@ function loadEnvFile() {
     if (match) {
       const key = match[1].trim();
       let val = match[2].trim();
-      // Remove surrounding quotes if present
       val = val.replace(/^["'](.*)["']$/, "$1");
       if (!process.env[key]) {
         process.env[key] = val;
@@ -77,10 +76,26 @@ async function run() {
 
   try {
     await prisma.$connect();
-    // Test a basic query
-    await prisma.$queryRaw`SELECT 1 AS connection_test`;
+    // Test basic query and fetch schema details
+    const versionRes = await prisma.$queryRaw<Array<{ version: string }>>`SELECT @@version AS version`;
+    const schemaRes = await prisma.$queryRaw<Array<{ default_character_set_name: string; default_collation_name: string }>>`
+      SELECT default_character_set_name, default_collation_name 
+      FROM information_schema.SCHEMATA 
+      WHERE schema_name = 'staynest'
+    `;
+
     console.log("SUCCESS: Connected to database 'staynest' successfully!");
-    console.log("Database 'staynest' exists and is reachable.");
+    if (versionRes && versionRes[0]) {
+      console.log(`MySQL Server Version: ${versionRes[0].version}`);
+    }
+    if (schemaRes && schemaRes[0]) {
+      const row: any = schemaRes[0];
+      const charSet = row.default_character_set_name || row.DEFAULT_CHARACTER_SET_NAME;
+      const collation = row.default_collation_name || row.DEFAULT_COLLATION_NAME;
+      console.log(`Database Character Set: ${charSet}`);
+      console.log(`Database Collation: ${collation}`);
+    }
+    console.log("Database 'staynest' exists, is verified, and is fully reachable.");
     await prisma.$disconnect();
     process.exit(0);
   } catch (error: any) {
@@ -113,8 +128,16 @@ async function run() {
         // Re-verify connection to staynest
         const retryPrisma = new PrismaClient();
         await retryPrisma.$connect();
-        await retryPrisma.$queryRaw`SELECT 1 AS connection_test`;
+        const retrySchema = await retryPrisma.$queryRaw<Array<{ default_character_set_name: string; default_collation_name: string }>>`
+          SELECT default_character_set_name, default_collation_name 
+          FROM information_schema.SCHEMATA 
+          WHERE schema_name = 'staynest'
+        `;
         console.log("SUCCESS: Re-connected to database 'staynest' successfully!");
+        if (retrySchema && retrySchema[0]) {
+          console.log(`Database Character Set: ${retrySchema[0].default_character_set_name}`);
+          console.log(`Database Collation: ${retrySchema[0].default_collation_name}`);
+        }
         console.log("Database 'staynest' is reachable.");
         await retryPrisma.$disconnect();
         process.exit(0);
@@ -123,7 +146,6 @@ async function run() {
         console.error("FAIL: Could not create database 'staynest':");
         if (createErr?.code) console.error(`Error Code: ${createErr.code}`);
         if (createErr?.message) {
-          // Sanitize any password in message
           const cleanMsg = createErr.message.replace(/:[^:@]+@/, ":****@");
           console.error(cleanMsg);
         }
