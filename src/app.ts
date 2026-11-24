@@ -2,6 +2,7 @@ import express, { Express } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
 import apiRoutes from "./routes/index.js";
 import { notFoundHandler } from "./middleware/notFound.js";
@@ -13,7 +14,7 @@ export function createApp(): Express {
   // 1. Security & Headers
   app.use(helmet());
 
-  // 2. CORS configuration
+  // 2. CORS configuration (credentials enabled for secure cookies)
   app.use(
     cors({
       origin: env.CORS_ORIGIN === "*" ? true : env.CORS_ORIGIN.split(","),
@@ -23,7 +24,8 @@ export function createApp(): Express {
     })
   );
 
-  // 3. Body Parsing
+  // 3. Cookie & Body Parsing
+  app.use(cookieParser());
   app.use(express.json({ limit: "1mb" }));
   app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 

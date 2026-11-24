@@ -14,6 +14,12 @@ const envSchema = z.object({
     .refine((val) => val > 0 && val < 65536, "PORT must be between 1 and 65535"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
   CORS_ORIGIN: z.string().default("*"),
+  JWT_SECRET: z
+    .string()
+    .min(16, "JWT_SECRET must be at least 16 characters")
+    .default("staynest-super-secure-jwt-secret-key-min-32-chars-long"),
+  JWT_EXPIRES_IN: z.string().default("7d"),
+  COOKIE_NAME: z.string().default("staynest_token"),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
