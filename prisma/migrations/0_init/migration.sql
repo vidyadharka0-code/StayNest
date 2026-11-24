@@ -144,8 +144,8 @@ CREATE TABLE IF NOT EXISTS `bed_assignments` (
     INDEX `idx_assignment_member`(`member_id`),
     INDEX `idx_assignment_status`(`status`),
     PRIMARY KEY (`id`),
-    CONSTRAINT `bed_assignments_bed_id_fkey` FOREIGN KEY (`bed_id`) REFERENCES `beds`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
-    CONSTRAINT `bed_assignments_member_id_fkey` FOREIGN KEY (`member_id`) REFERENCES `members`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE
+    CONSTRAINT `bed_assignments_bed_id_fkey` FOREIGN KEY (`bed_id`) REFERENCES `beds`(`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT `bed_assignments_member_id_fkey` FOREIGN KEY (`member_id`) REFERENCES `members`(`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci ENGINE=InnoDB;
 
 -- 9. Table: rent_records
