@@ -18,8 +18,9 @@ export const errorHandler: ErrorRequestHandler = (
       path: req.originalUrl,
       method: req.method,
       details: err.details,
+      code: err.code,
     });
-    sendError(res, err.message, err.statusCode, err.details);
+    sendError(res, err.message, err.statusCode, err.details, err.code);
     return;
   }
 

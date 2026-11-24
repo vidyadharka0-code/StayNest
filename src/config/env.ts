@@ -5,6 +5,8 @@ import { logger } from "../utils/logger.js";
 // Load .env variables into process.env
 dotenv.config();
 
+const INSECURE_DEFAULT_SECRET = "staynest-super-secure-jwt-secret-key-min-32-chars-long";
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   PORT: z
@@ -13,11 +15,11 @@ const envSchema = z.object({
     .transform((val) => parseInt(val, 10))
     .refine((val) => val > 0 && val < 65536, "PORT must be between 1 and 65535"),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
-  CORS_ORIGIN: z.string().default("*"),
+  CORS_ORIGIN: z.string().default("http://localhost:3000,http://127.0.0.1:3000"),
   JWT_SECRET: z
     .string()
-    .min(16, "JWT_SECRET must be at least 16 characters")
-    .default("staynest-super-secure-jwt-secret-key-min-32-chars-long"),
+    .min(32, "JWT_SECRET must be at least 32 characters long")
+    .default(INSECURE_DEFAULT_SECRET),
   JWT_EXPIRES_IN: z.string().default("7d"),
   COOKIE_NAME: z.string().default("staynest_token"),
 });
@@ -28,6 +30,13 @@ let validatedEnv: EnvConfig;
 
 try {
   validatedEnv = envSchema.parse(process.env);
+
+  // In production, strictly reject default or weak secrets
+  if (validatedEnv.NODE_ENV === "production") {
+    if (!process.env.JWT_SECRET || process.env.JWT_SECRET === INSECURE_DEFAULT_SECRET) {
+      throw new Error("JWT_SECRET must be explicitly set to a unique, secure secret in production!");
+    }
+  }
 
   // Validate DATABASE_URL format safely
   try {

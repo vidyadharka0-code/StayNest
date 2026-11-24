@@ -4,6 +4,7 @@ export interface ApiResponse<T = unknown> {
   success: boolean;
   message?: string;
   data?: T;
+  code?: string;
   error?: {
     code?: string;
     details?: unknown;
@@ -36,6 +37,7 @@ export function sendError(
   const response: ApiResponse = {
     success: false,
     message,
+    code,
     error: {
       code,
       details,

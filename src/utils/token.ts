@@ -6,17 +6,21 @@ export interface AuthTokenPayload {
   userId: number;
   email: string;
   role: string;
+  tokenVersion: number;
 }
 
 export function generateToken(payload: AuthTokenPayload): string {
   const options: SignOptions = {
+    algorithm: "HS256",
     expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
   };
   return jwt.sign(payload, env.JWT_SECRET, options);
 }
 
 export function verifyToken(token: string): AuthTokenPayload {
-  return jwt.verify(token, env.JWT_SECRET) as AuthTokenPayload;
+  return jwt.verify(token, env.JWT_SECRET, {
+    algorithms: ["HS256"],
+  }) as AuthTokenPayload;
 }
 
 export function getAuthCookieOptions(): CookieOptions {

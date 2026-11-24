@@ -96,6 +96,7 @@ model User {
   phone        String   @unique @db.VarChar(20)
   role         UserRole @default(OWNER)
   isActive     Boolean  @default(true) @map("is_active")
+  tokenVersion Int      @default(1) @map("token_version")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 

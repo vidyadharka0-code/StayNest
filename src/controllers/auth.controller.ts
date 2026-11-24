@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { loginUser, getUserProfile, changeUserPassword } from "../services/auth.service.js";
+import { loginUser, logoutUser, getUserProfile, changeUserPassword } from "../services/auth.service.js";
 import { getAuthCookieOptions, getClearCookieOptions, verifyToken } from "../utils/token.js";
 import { sendSuccess } from "../utils/response.js";
 import { prisma } from "../config/prisma.js";
@@ -23,15 +23,32 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
   }
 }
 
-export async function logout(_req: Request, res: Response, next: NextFunction): Promise<void> {
+export async function logout(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
-    // Clear the authentication cookie
+    // 1. Identify user from cookie or Authorization header to invalidate session server-side
+    let token: string | undefined;
+    if (req.cookies && req.cookies[env.COOKIE_NAME]) {
+      token = req.cookies[env.COOKIE_NAME];
+    } else if (req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+      token = req.headers.authorization.split(" ")[1];
+    }
+
+    if (token) {
+      try {
+        const payload = verifyToken(token);
+        await logoutUser(payload.userId);
+      } catch {
+        // Token was already invalid/expired; continue with cookie clearance
+      }
+    }
+
+    // 2. Clear the authentication cookie
     res.clearCookie(env.COOKIE_NAME, getClearCookieOptions());
 
     sendSuccess(
       res,
       { loggedOut: true },
-      "Logged out successfully",
+      "Logged out successfully. Session invalidated server-side.",
       200
     );
   } catch (error) {
@@ -63,11 +80,13 @@ export async function getStatus(req: Request, res: Response): Promise<void> {
           phone: true,
           role: true,
           isActive: true,
+          tokenVersion: true,
           createdAt: true,
           updatedAt: true,
         },
       });
-      if (dbUser && dbUser.isActive) {
+      // Check active status AND tokenVersion match
+      if (dbUser && dbUser.isActive && dbUser.tokenVersion === payload.tokenVersion) {
         user = dbUser;
       }
     } catch {
@@ -107,7 +126,7 @@ export async function changePassword(req: Request, res: Response, next: NextFunc
     sendSuccess(
       res,
       { user },
-      "Password changed successfully",
+      "Password changed successfully. Prior sessions have been invalidated.",
       200
     );
   } catch (error) {

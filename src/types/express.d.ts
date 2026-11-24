@@ -7,6 +7,7 @@ export interface AuthenticatedUser {
   phone: string;
   role: UserRole;
   isActive: boolean;
+  tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }

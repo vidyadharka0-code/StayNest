@@ -1,14 +1,21 @@
 import rateLimit from "express-rate-limit";
 import { sendError } from "../utils/response.js";
-import { env } from "../config/env.js";
 
 export const loginRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 failed attempts per window
-  skipSuccessfulRequests: true, // Only failed attempts count toward the limit
-  skip: () => env.NODE_ENV === "test" || process.env.DISABLE_RATE_LIMIT === "true",
-  standardHeaders: true,
+  windowMs: 15 * 60 * 1000, // 15-minute window
+  max: 5, // Maximum 5 failed attempts per IP within the window
+  skipSuccessfulRequests: true, // Crucial: Successful logins do NOT consume the failed-attempt allowance
+  standardHeaders: true, // Draft-6 RateLimit headers: RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset
   legacyHeaders: false,
+  validate: {
+    keyGeneratorIpFallback: false,
+    xForwardedForHeader: false,
+  },
+  keyGenerator: (req) => {
+    // Safe IP resolution avoiding spoofable client headers unless behind an explicit proxy
+    return req.ip || req.socket.remoteAddress || "127.0.0.1";
+  },
+  skip: () => process.env.DISABLE_RATE_LIMIT === "true",
   handler: (_req, res) => {
     sendError(
       res,
