@@ -38,6 +38,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 9. [docs/DASHBOARD_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DASHBOARD_API.md): Phase 4 KPI summary API documentation with real-time Prisma aggregations.
 10. [docs/MEMBER_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/MEMBER_MANAGEMENT_API.md): Phase 5A RESTful API documentation for Member Registration and Management.
 11. [docs/BED_ALLOCATION_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/BED_ALLOCATION_API.md): Phase 5B RESTful API documentation for Bed Allocation, Reassignment, Move-Out, and Concurrency Architecture.
+12. [docs/RENT_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/RENT_MANAGEMENT_API.md): Phase 6A RESTful API documentation for Monthly Rent Generation, Record Retrieval, Filters, and Overdue Automation.
 
 ---
 
@@ -48,5 +49,6 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 4 Room & Bed API Tests:** `npm run test:phase4`
 * **Phase 5A Member Management Tests:** `npm run test:phase5a`
 * **Phase 5B Bed Allocation Tests:** `npm run test:phase5b`
+* **Phase 6A Monthly Rent Management Tests:** `npm run test:phase6a`
 * **Full Regression Suite:** `npm run test:all`
 * **TypeScript Build:** `npm run build`

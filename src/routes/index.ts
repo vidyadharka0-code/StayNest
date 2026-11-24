@@ -7,6 +7,7 @@ import bedRoutes from "./bed.routes.js";
 import dashboardRoutes from "./dashboard.routes.js";
 import memberRoutes from "./member.routes.js";
 import assignmentRoutes from "./assignment.routes.js";
+import rentRoutes from "./rent.routes.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
@@ -55,6 +56,12 @@ router.get("/", (_req, res) => {
           reassign: "POST /api/assignments/:assignmentId/reassign",
           moveOut: "POST /api/assignments/:assignmentId/move-out",
         },
+        rent: {
+          generate: "POST /api/rent/generate",
+          list: "GET /api/rent",
+          details: "GET /api/rent/:rentId",
+          summary: "GET /api/rent/summary",
+        },
       },
     },
     "StayNest API Gateway"
@@ -70,5 +77,6 @@ router.use("/beds", bedRoutes);
 router.use("/dashboard", dashboardRoutes);
 router.use("/members", memberRoutes);
 router.use("/assignments", assignmentRoutes);
+router.use("/rent", rentRoutes);
 
 export default router;

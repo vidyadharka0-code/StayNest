@@ -273,6 +273,7 @@ model RentRecord {
   @@unique([memberId, billingPeriod], map: "uq_member_billing_period")
   @@index([status], map: "idx_rent_status")
   @@index([billingPeriod], map: "idx_rent_billing_period")
+  @@index([dueDate], map: "idx_rent_due_date")
   @@map("rent_records")
 }
 
