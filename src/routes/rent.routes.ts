@@ -6,6 +6,7 @@ import {
   getRentRecord,
   getSummary,
 } from "../controllers/rent.controller.js";
+import { getRentPayments } from "../controllers/payment.controller.js";
 import { authenticate, requireRole } from "../middleware/auth.middleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 import {
@@ -39,6 +40,13 @@ router.get(
   "/",
   validateRequest({ query: listRentSchema }),
   listRent
+);
+
+// GET /api/rent/:rentId/payments - Chronological payment history for this rent record
+router.get(
+  "/:rentId/payments",
+  validateRequest({ params: rentIdParamSchema, paramStatusCode: 404 }),
+  getRentPayments
 );
 
 // GET /api/rent/:rentId - Retrieve a single rent record by ID

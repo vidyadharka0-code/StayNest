@@ -44,6 +44,9 @@ enum PaymentMethod {
   CASH
   UPI
   BANK_TRANSFER
+  CARD
+  CHEQUE
+  OTHER
 }
 
 enum ComplaintCategory {
@@ -102,6 +105,7 @@ model User {
 
   // Relations
   recordedPayments Payment[]         @relation("UserPayments")
+  reversedPayments Payment[]         @relation("UserReversals")
   complaintUpdates ComplaintUpdate[] @relation("UserComplaintUpdates")
   announcements    Announcement[]    @relation("UserAnnouncements")
   notifications    Notification[]    @relation("UserNotifications")
@@ -287,6 +291,12 @@ model Payment {
   transactionReference String?       @map("transaction_reference") @db.VarChar(100)
   recordedByUserId     Int           @map("recorded_by_user_id")
   notes                String?       @db.Text
+  idempotencyKey       String?       @unique(map: "uq_payments_idempotency_key") @map("idempotency_key") @db.VarChar(100)
+  requestHash          String?       @map("request_hash") @db.VarChar(64)
+  isReversed           Boolean       @default(false) @map("is_reversed")
+  reversedAt           DateTime?     @map("reversed_at")
+  reversalReason       String?       @map("reversal_reason") @db.VarChar(255)
+  reversedByUserId     Int?          @map("reversed_by_user_id")
   createdAt            DateTime      @default(now()) @map("created_at")
   updatedAt            DateTime      @updatedAt @map("updated_at")
 
@@ -294,10 +304,14 @@ model Payment {
   rentRecord RentRecord @relation(fields: [rentRecordId], references: [id], onDelete: Restrict)
   member     Member     @relation(fields: [memberId], references: [id], onDelete: Restrict)
   recordedBy User       @relation("UserPayments", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+  reversedBy User?      @relation("UserReversals", fields: [reversedByUserId], references: [id], onDelete: Restrict)
 
   @@index([rentRecordId], map: "idx_payments_rent_record")
   @@index([memberId], map: "idx_payments_member")
   @@index([paymentDate], map: "idx_payments_date")
+  @@index([paymentMethod], map: "idx_payments_method")
+  @@index([transactionReference], map: "idx_payments_reference")
+  @@index([isReversed], map: "idx_payments_is_reversed")
   @@map("payments")
 }
 

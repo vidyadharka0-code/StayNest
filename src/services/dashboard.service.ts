@@ -69,6 +69,7 @@ export async function getDashboardSummary(): Promise<DashboardSummaryDto> {
     }),
     prisma.payment.aggregate({
       _sum: { amount: true },
+      where: { isReversed: false },
     }),
     prisma.rentRecord.findMany({
       where: {

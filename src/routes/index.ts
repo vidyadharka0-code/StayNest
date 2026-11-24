@@ -8,6 +8,7 @@ import dashboardRoutes from "./dashboard.routes.js";
 import memberRoutes from "./member.routes.js";
 import assignmentRoutes from "./assignment.routes.js";
 import rentRoutes from "./rent.routes.js";
+import paymentRoutes from "./payment.routes.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
@@ -61,6 +62,15 @@ router.get("/", (_req, res) => {
           list: "GET /api/rent",
           details: "GET /api/rent/:rentId",
           summary: "GET /api/rent/summary",
+          payments: "GET /api/rent/:rentId/payments",
+        },
+        payments: {
+          record: "POST /api/payments",
+          list: "GET /api/payments",
+          summary: "GET /api/payments/summary",
+          details: "GET /api/payments/:paymentId",
+          reverse: "POST /api/payments/:paymentId/reverse",
+          receipt: "GET /api/payments/:paymentId/receipt",
         },
       },
     },
@@ -78,5 +88,6 @@ router.use("/dashboard", dashboardRoutes);
 router.use("/members", memberRoutes);
 router.use("/assignments", assignmentRoutes);
 router.use("/rent", rentRoutes);
+router.use("/payments", paymentRoutes);
 
 export default router;

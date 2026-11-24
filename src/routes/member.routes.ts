@@ -7,6 +7,7 @@ import {
   patchMember,
   patchMemberStatus,
 } from "../controllers/member.controller.js";
+import { getMemberPayments } from "../controllers/payment.controller.js";
 import { authenticate, requireRole } from "../middleware/auth.middleware.js";
 import { validateRequest } from "../middleware/validateRequest.js";
 import {
@@ -33,6 +34,13 @@ router.get(
   "/:memberId",
   validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
   getMember
+);
+
+// GET /api/members/:memberId/payments - Payment history for this member
+router.get(
+  "/:memberId/payments",
+  validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
+  getMemberPayments
 );
 
 // PATCH /api/members/:memberId - Update editable profile fields
