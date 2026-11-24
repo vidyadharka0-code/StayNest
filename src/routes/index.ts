@@ -5,6 +5,7 @@ import floorRoutes from "./floor.routes.js";
 import roomRoutes from "./room.routes.js";
 import bedRoutes from "./bed.routes.js";
 import dashboardRoutes from "./dashboard.routes.js";
+import memberRoutes from "./member.routes.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
@@ -40,6 +41,13 @@ router.get("/", (_req, res) => {
         dashboard: {
           summary: "GET /api/dashboard/summary",
         },
+        members: {
+          register: "POST /api/members",
+          list: "GET /api/members",
+          profile: "GET /api/members/:memberId",
+          update: "PATCH /api/members/:memberId",
+          updateStatus: "PATCH /api/members/:memberId/status",
+        },
       },
     },
     "StayNest API Gateway"
@@ -53,5 +61,6 @@ router.use("/floors", floorRoutes);
 router.use("/rooms", roomRoutes);
 router.use("/beds", bedRoutes);
 router.use("/dashboard", dashboardRoutes);
+router.use("/members", memberRoutes);
 
 export default router;

@@ -1,0 +1,52 @@
+import { Router } from "express";
+import { UserRole } from "@prisma/client";
+import {
+  createMember,
+  listMembers,
+  getMember,
+  patchMember,
+  patchMemberStatus,
+} from "../controllers/member.controller.js";
+import { authenticate, requireRole } from "../middleware/auth.middleware.js";
+import { validateRequest } from "../middleware/validateRequest.js";
+import {
+  createMemberSchema,
+  updateMemberSchema,
+  updateMemberStatusSchema,
+  memberIdParamSchema,
+  listMembersQuerySchema,
+} from "../validators/member.validators.js";
+
+const router = Router();
+
+// All member management endpoints require authenticated OWNER access
+router.use(authenticate, requireRole(UserRole.OWNER));
+
+// POST /api/members - Register a new PG member (no automatic bed allocation in Phase 5A)
+router.post("/", validateRequest({ body: createMemberSchema }), createMember);
+
+// GET /api/members - Paginated listing with search, filtering, and sorting
+router.get("/", validateRequest({ query: listMembersQuerySchema }), listMembers);
+
+// GET /api/members/:memberId - Detailed profile with assignment history
+router.get(
+  "/:memberId",
+  validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
+  getMember
+);
+
+// PATCH /api/members/:memberId - Update editable profile fields
+router.patch(
+  "/:memberId",
+  validateRequest({ params: memberIdParamSchema, body: updateMemberSchema, paramStatusCode: 404 }),
+  patchMember
+);
+
+// PATCH /api/members/:memberId/status - Activate or deactivate member (prevents deactivation if bed active)
+router.patch(
+  "/:memberId/status",
+  validateRequest({ params: memberIdParamSchema, body: updateMemberStatusSchema, paramStatusCode: 404 }),
+  patchMemberStatus
+);
+
+export default router;

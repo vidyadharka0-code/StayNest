@@ -18,7 +18,8 @@
     "db:verify": "tsx scripts/verify-db.ts",
     "test:auth": "tsx scripts/test-auth.ts",
     "test:phase4": "tsx scripts/test-phase4.ts",
-    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts"
+    "test:phase5a": "tsx scripts/test-phase5a.ts",
+    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

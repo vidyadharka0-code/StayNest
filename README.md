@@ -36,6 +36,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 7. [TECHNICAL_ARCHITECTURE.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/TECHNICAL_ARCHITECTURE.md): System architecture, technology stack, dynamic dashboard metrics calculation formulas, concurrency safety, and future considerations.
 8. [docs/ROOM_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/ROOM_MANAGEMENT_API.md): Phase 4 RESTful API documentation for Floor, Room, and Bed management endpoints.
 9. [docs/DASHBOARD_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DASHBOARD_API.md): Phase 4 KPI summary API documentation with real-time Prisma aggregations.
+10. [docs/MEMBER_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/MEMBER_MANAGEMENT_API.md): Phase 5A RESTful API documentation for Member Registration and Management.
 
 ---
 
@@ -44,5 +45,6 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Database Verification:** `npm run db:verify`
 * **Authentication Security Tests:** `npm run test:auth`
 * **Phase 4 Room & Bed API Tests:** `npm run test:phase4`
+* **Phase 5A Member Management Tests:** `npm run test:phase5a`
 * **Full Regression Suite:** `npm run test:all`
 * **TypeScript Build:** `npm run build`
