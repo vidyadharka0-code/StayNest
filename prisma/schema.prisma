@@ -1,0 +1,377 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserRole {
+  OWNER
+  MANAGER
+  STAFF
+}
+
+enum BedStatus {
+  AVAILABLE
+  OCCUPIED
+  MAINTENANCE
+}
+
+enum MemberStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  TERMINATED
+}
+
+enum RentStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+}
+
+enum ComplaintCategory {
+  ELECTRICAL
+  PLUMBING
+  WIFI
+  CLEANING
+  CARPENTRY
+  FOOD
+  OTHER
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ComplaintStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum AnnouncementPriority {
+  NORMAL
+  IMPORTANT
+  CRITICAL
+}
+
+enum NotificationType {
+  RENT_DUE
+  PAYMENT_RECEIVED
+  NEW_COMPLAINT
+  MAINTENANCE_ALERT
+  GENERAL
+}
+
+// ==========================================
+// MODELS
+// ==========================================
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(100)
+  email        String   @unique @db.VarChar(191)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  phone        String   @unique @db.VarChar(20)
+  role         UserRole @default(OWNER)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  recordedPayments Payment[]         @relation("UserPayments")
+  complaintUpdates ComplaintUpdate[] @relation("UserComplaintUpdates")
+  announcements    Announcement[]    @relation("UserAnnouncements")
+  notifications    Notification[]    @relation("UserNotifications")
+
+  @@index([email], map: "idx_users_email")
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model Property {
+  id           Int      @id @default(autoincrement())
+  name         String   @db.VarChar(150)
+  address      String   @db.VarChar(255)
+  city         String   @default("Bengaluru") @db.VarChar(100)
+  state        String   @default("Karnataka") @db.VarChar(100)
+  pincode      String   @db.VarChar(10)
+  contactPhone String   @map("contact_phone") @db.VarChar(20)
+  contactEmail String   @map("contact_email") @db.VarChar(191)
+  rules        String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  floors        Floor[]
+  announcements Announcement[]
+
+  @@map("properties")
+}
+
+model Floor {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int      @map("property_id")
+  floorNumber Int      @map("floor_number")
+  name        String   @db.VarChar(50)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  rooms    Room[]
+
+  @@unique([propertyId, floorNumber], map: "uq_property_floor")
+  @@map("floors")
+}
+
+model RoomType {
+  id                 Int      @id @default(autoincrement())
+  name               String   @db.VarChar(50)
+  sharingType        Int      @unique @map("sharing_type")
+  defaultMonthlyRent Decimal  @map("default_monthly_rent") @db.Decimal(10, 2)
+  description        String?  @db.Text
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  rooms Room[]
+
+  @@map("room_types")
+}
+
+model Room {
+  id         Int      @id @default(autoincrement())
+  floorId    Int      @map("floor_id")
+  roomTypeId Int      @map("room_type_id")
+  roomNumber String   @unique @map("room_number") @db.VarChar(10)
+  capacity   Int
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  floor      Floor       @relation(fields: [floorId], references: [id], onDelete: Restrict)
+  roomType   RoomType    @relation(fields: [roomTypeId], references: [id], onDelete: Restrict)
+  beds       Bed[]
+  complaints Complaint[]
+
+  @@index([floorId], map: "idx_rooms_floor")
+  @@index([roomTypeId], map: "idx_rooms_room_type")
+  @@map("rooms")
+}
+
+model Bed {
+  id        Int       @id @default(autoincrement())
+  roomId    Int       @map("room_id")
+  bedNumber String    @map("bed_number") @db.VarChar(5)
+  bedCode   String    @unique @map("bed_code") @db.VarChar(20)
+  status    BedStatus @default(AVAILABLE)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  room        Room            @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  assignments BedAssignment[]
+
+  @@unique([roomId, bedNumber], map: "uq_room_bed")
+  @@index([status], map: "idx_beds_status")
+  @@map("beds")
+}
+
+model Member {
+  id                       Int          @id @default(autoincrement())
+  fullName                 String       @map("full_name") @db.VarChar(150)
+  phone                    String       @unique @db.VarChar(20)
+  email                    String?      @db.VarChar(191)
+  idProofType              String       @default("Aadhaar") @map("id_proof_type") @db.VarChar(50)
+  idProofNumber            String       @map("id_proof_number") @db.VarChar(50)
+  emergencyContactName     String       @map("emergency_contact_name") @db.VarChar(150)
+  emergencyContactRelation String       @map("emergency_contact_relation") @db.VarChar(50)
+  emergencyContactPhone    String       @map("emergency_contact_phone") @db.VarChar(20)
+  status                   MemberStatus @default(ACTIVE)
+  createdAt                DateTime     @default(now()) @map("created_at")
+  updatedAt                DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  assignments BedAssignment[]
+  rentRecords RentRecord[]
+  payments    Payment[]
+  complaints  Complaint[]
+
+  @@index([phone], map: "idx_members_phone")
+  @@index([status], map: "idx_members_status")
+  @@map("members")
+}
+
+model BedAssignment {
+  id                Int              @id @default(autoincrement())
+  bedId             Int              @map("bed_id")
+  memberId          Int              @map("member_id")
+  startDate         DateTime         @map("start_date") @db.Date
+  endDate           DateTime?        @map("end_date") @db.Date
+  agreedMonthlyRent Decimal          @map("agreed_monthly_rent") @db.Decimal(10, 2)
+  securityDeposit   Decimal          @default(0.00) @map("security_deposit") @db.Decimal(10, 2)
+  rentDueDay        Int              @default(5) @map("rent_due_day")
+  status            AssignmentStatus @default(ACTIVE)
+  notes             String?          @db.Text
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  // Relations
+  bed         Bed          @relation(fields: [bedId], references: [id], onDelete: Restrict)
+  member      Member       @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  rentRecords RentRecord[]
+
+  @@index([bedId], map: "idx_assignment_bed")
+  @@index([memberId], map: "idx_assignment_member")
+  @@index([status], map: "idx_assignment_status")
+  @@map("bed_assignments")
+}
+
+model RentRecord {
+  id              Int        @id @default(autoincrement())
+  memberId        Int        @map("member_id")
+  bedAssignmentId Int        @map("bed_assignment_id")
+  billingPeriod   String     @map("billing_period") @db.VarChar(7) // Format: "YYYY-MM"
+  dueDate         DateTime   @map("due_date") @db.Date
+  baseRent        Decimal    @map("base_rent") @db.Decimal(10, 2)
+  penaltyAmount   Decimal    @default(0.00) @map("penalty_amount") @db.Decimal(10, 2)
+  discountAmount  Decimal    @default(0.00) @map("discount_amount") @db.Decimal(10, 2)
+  totalDue        Decimal    @map("total_due") @db.Decimal(10, 2)
+  amountPaid      Decimal    @default(0.00) @map("amount_paid") @db.Decimal(10, 2)
+  status          RentStatus @default(PENDING)
+  createdAt       DateTime   @default(now()) @map("created_at")
+  updatedAt       DateTime   @updatedAt @map("updated_at")
+
+  // Relations
+  member        Member        @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  bedAssignment BedAssignment @relation(fields: [bedAssignmentId], references: [id], onDelete: Restrict)
+  payments      Payment[]
+
+  @@unique([memberId, billingPeriod], map: "uq_member_billing_period")
+  @@index([status], map: "idx_rent_status")
+  @@index([billingPeriod], map: "idx_rent_billing_period")
+  @@map("rent_records")
+}
+
+model Payment {
+  id                   Int           @id @default(autoincrement())
+  rentRecordId         Int           @map("rent_record_id")
+  memberId             Int           @map("member_id")
+  amount               Decimal       @db.Decimal(10, 2)
+  paymentDate          DateTime      @map("payment_date") @db.Date
+  paymentMethod        PaymentMethod @map("payment_method")
+  transactionReference String?       @map("transaction_reference") @db.VarChar(100)
+  recordedByUserId     Int           @map("recorded_by_user_id")
+  notes                String?       @db.Text
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  // Relations
+  rentRecord RentRecord @relation(fields: [rentRecordId], references: [id], onDelete: Restrict)
+  member     Member     @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  recordedBy User       @relation("UserPayments", fields: [recordedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([rentRecordId], map: "idx_payments_rent_record")
+  @@index([memberId], map: "idx_payments_member")
+  @@index([paymentDate], map: "idx_payments_date")
+  @@map("payments")
+}
+
+model Complaint {
+  id          Int               @id @default(autoincrement())
+  memberId    Int               @map("member_id")
+  roomId      Int               @map("room_id")
+  title       String            @db.VarChar(150)
+  description String            @db.Text
+  category    ComplaintCategory
+  priority    ComplaintPriority @default(MEDIUM)
+  status      ComplaintStatus   @default(OPEN)
+  resolvedAt  DateTime?         @map("resolved_at")
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  // Relations
+  member  Member            @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  room    Room              @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  updates ComplaintUpdate[]
+
+  @@index([status], map: "idx_complaints_status")
+  @@index([memberId], map: "idx_complaints_member")
+  @@index([roomId], map: "idx_complaints_room")
+  @@map("complaints")
+}
+
+model ComplaintUpdate {
+  id               Int              @id @default(autoincrement())
+  complaintId      Int              @map("complaint_id")
+  authorUserId     Int              @map("author_user_id")
+  comment          String           @db.Text
+  statusTransition ComplaintStatus? @map("status_transition")
+  createdAt        DateTime         @default(now()) @map("created_at")
+
+  // Relations
+  complaint Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  author    User      @relation("UserComplaintUpdates", fields: [authorUserId], references: [id], onDelete: Restrict)
+
+  @@index([complaintId], map: "idx_updates_complaint")
+  @@map("complaint_updates")
+}
+
+model Announcement {
+  id           Int                  @id @default(autoincrement())
+  propertyId   Int                  @map("property_id")
+  authorUserId Int                  @map("author_user_id")
+  title        String               @db.VarChar(200)
+  content      String               @db.Text
+  priority     AnnouncementPriority @default(NORMAL)
+  expiresAt    DateTime?            @map("expires_at") @db.Date
+  createdAt    DateTime             @default(now()) @map("created_at")
+  updatedAt    DateTime             @updatedAt @map("updated_at")
+
+  // Relations
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  author   User     @relation("UserAnnouncements", fields: [authorUserId], references: [id], onDelete: Restrict)
+
+  @@index([propertyId], map: "idx_announcements_property")
+  @@index([priority], map: "idx_announcements_priority")
+  @@map("announcements")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int              @map("user_id")
+  title     String           @db.VarChar(150)
+  message   String           @db.Text
+  type      NotificationType
+  isRead    Boolean          @default(false) @map("is_read")
+  actionUrl String?          @map("action_url") @db.VarChar(255)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead], map: "idx_notifications_user_read")
+  @@map("notifications")
+}
