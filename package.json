@@ -22,7 +22,10 @@
     "test:phase5b": "tsx scripts/test-phase5b.ts",
     "test:phase6a": "tsx scripts/test-phase6a.ts",
     "test:phase6b": "tsx scripts/test-phase6b.ts",
-    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts && tsx scripts/test-phase5b.ts && tsx scripts/test-phase6a.ts && tsx scripts/test-phase6b.ts"
+    "test:phase7a": "tsx scripts/test-phase7a.ts",
+    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts && tsx scripts/test-phase5b.ts && tsx scripts/test-phase6a.ts && tsx scripts/test-phase6b.ts && tsx scripts/test-phase7a.ts",
+    "frontend:build": "cd frontend && npm run build",
+    "frontend:dev": "cd frontend && npm run dev"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

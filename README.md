@@ -40,6 +40,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 11. [docs/BED_ALLOCATION_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/BED_ALLOCATION_API.md): Phase 5B RESTful API documentation for Bed Allocation, Reassignment, Move-Out, and Concurrency Architecture.
 12. [docs/RENT_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/RENT_MANAGEMENT_API.md): Phase 6A RESTful API documentation for Monthly Rent Generation, Record Retrieval, Filters, and Overdue Automation.
 13. [docs/PAYMENT_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PAYMENT_MANAGEMENT_API.md): Phase 6B RESTful API documentation for Payment Recording, Partial Payments, Idempotency, Reversals, and PDF Receipts.
+14. [docs/PHASE_7A_FRONTEND_FOUNDATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7A_FRONTEND_FOUNDATION.md): Phase 7A Frontend Foundation, Architecture, Auth State Management, Route Guards, and Axios HTTP Client.
 
 ---
 
@@ -52,5 +53,8 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 5B Bed Allocation Tests:** `npm run test:phase5b`
 * **Phase 6A Monthly Rent Management Tests:** `npm run test:phase6a`
 * **Phase 6B Payment Management Tests:** `npm run test:phase6b`
+* **Phase 7A Frontend & Auth Tests:** `npm run test:phase7a`
 * **Full Regression Suite:** `npm run test:all`
+* **Frontend Development Server:** `npm run frontend:dev`
+* **Frontend Production Build:** `npm run frontend:build`
 * **TypeScript Build:** `npm run build`
