@@ -1,0 +1,36 @@
+# StayNest – Single-PG Management System Specification
+
+StayNest is a high-performance, purpose-built operations and room management system engineered specifically for **ONE PG property in Bengaluru, Karnataka**.
+
+---
+
+## 🏢 Confirmed Facility Configuration
+
+* **Property Location:** Bengaluru, Karnataka, India
+* **Total Floors:** 4 Floors (Floor 1, Floor 2, Floor 3, Floor 4)
+* **Rooms Per Floor:** 9 Rooms per floor
+  * **Rooms 1–5:** Four-Sharing (4 beds per room)
+  * **Rooms 6–9:** Three-Sharing (3 beds per room)
+* **Total Rooms:** 36 Rooms (20 Four-sharing, 16 Three-sharing)
+* **Total Beds:** 128 Beds (80 Four-sharing, 48 Three-sharing)
+* **Default Category Pricing:**
+  * Four-Sharing: **₹7,500** per member per month
+  * Three-Sharing: **₹8,000** per member per month
+* **Full-Occupancy Revenue Potential:** **₹9,84,000 / month**
+* **Room Numbering Scheme:**
+  * Floor 1: `101`–`109`
+  * Floor 2: `201`–`209`
+  * Floor 3: `301`–`309`
+  * Floor 4: `401`–`409`
+
+---
+
+## 📚 Complete Technical Documentation Deliverables
+
+1. [PRD.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/PRD.md): Product Requirements Document covering scope, user persona, business rules, and core functional modules.
+2. [DATABASE_DESIGN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/DATABASE_DESIGN.md): Comprehensive MySQL 8.0 schema design, entity relationship diagrams (ERD), constraints, indexes, and active assignment uniqueness rules.
+3. [PRISMA_SCHEMA_DESIGN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/PRISMA_SCHEMA_DESIGN.md): Complete proposed `schema.prisma` with 14 models, 11 enums, transaction concurrency safety, and Zod validation schemas.
+4. [ROOM_MANAGEMENT_UI_SPECIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/ROOM_MANAGEMENT_UI_SPECIFICATION.md): UI/UX specification for the owner dashboard, floor navigation tabs, room cards, and reusable 3D isometric SVG bed artwork (Green for Available, Red for Occupied).
+5. [FLOOR_AND_ROOM_CONFIGURATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/FLOOR_AND_ROOM_CONFIGURATION.md): Complete room and bed inventory with full enumeration of all 36 rooms and 128 beds (`101-A` through `409-C`).
+6. [SEED_DATA_PLAN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/SEED_DATA_PLAN.md): Safe, idempotent Prisma database seed plan with zero mock occupants, members, or payments, initializing all 128 beds as `AVAILABLE`.
+7. [TECHNICAL_ARCHITECTURE.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/TECHNICAL_ARCHITECTURE.md): System architecture, technology stack, dynamic dashboard metrics calculation formulas, concurrency safety, and future considerations.
