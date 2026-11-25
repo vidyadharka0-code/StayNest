@@ -15,7 +15,7 @@ export interface User {
 export interface ApiResponse<T = unknown> {
   success: boolean;
   message?: string;
-  data?: T;
+  data: T;
   code?: string;
   error?: {
     code?: string;

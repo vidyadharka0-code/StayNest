@@ -3,7 +3,6 @@ import { Outlet, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import {
   LayoutDashboard,
-  Building2,
   BedDouble,
   Users,
   Receipt,
@@ -34,8 +33,7 @@ export const DashboardLayout: React.FC = () => {
 
   const navItems = [
     { label: "Dashboard", path: "/", icon: LayoutDashboard, ready: true },
-    { label: "Property Info", path: "/property", icon: Building2, ready: false },
-    { label: "Rooms & Beds", path: "/rooms", icon: BedDouble, ready: false },
+    { label: "Floor & Rooms", path: "/floors", icon: BedDouble, ready: true },
     { label: "Members", path: "/members", icon: Users, ready: false },
     { label: "Rent Bills", path: "/rent", icon: Receipt, ready: false },
     { label: "Payments", path: "/payments", icon: CreditCard, ready: false },
