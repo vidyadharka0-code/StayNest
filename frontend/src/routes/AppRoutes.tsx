@@ -7,6 +7,10 @@ import { DashboardLayout } from '../layouts/DashboardLayout';
 import { DashboardPlaceholderPage } from '../pages/DashboardPlaceholderPage';
 import { FloorsPage } from '../pages/FloorsPage';
 import { RoomDetailsPage } from '../pages/RoomDetailsPage';
+import { MembersPage } from '../pages/MembersPage';
+import { RegisterMemberPage } from '../pages/RegisterMemberPage';
+import { MemberProfilePage } from '../pages/MemberProfilePage';
+import { EditMemberPage } from '../pages/EditMemberPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -39,8 +43,13 @@ export const AppRoutes: React.FC = () => {
         <Route path="rooms/:roomId" element={<RoomDetailsPage />} />
         <Route path="rooms" element={<Navigate to="/floors" replace />} />
 
+        {/* Phase 7C Member Management Routes */}
+        <Route path="members" element={<MembersPage />} />
+        <Route path="members/new" element={<RegisterMemberPage />} />
+        <Route path="members/:memberId" element={<MemberProfilePage />} />
+        <Route path="members/:memberId/edit" element={<EditMemberPage />} />
+
         {/* Future placeholder sub-routes */}
-        <Route path="members" element={<DashboardPlaceholderPage />} />
         <Route path="allocations" element={<DashboardPlaceholderPage />} />
         <Route path="rent" element={<DashboardPlaceholderPage />} />
         <Route path="payments" element={<DashboardPlaceholderPage />} />
