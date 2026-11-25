@@ -11,6 +11,10 @@ import { MembersPage } from '../pages/MembersPage';
 import { RegisterMemberPage } from '../pages/RegisterMemberPage';
 import { MemberProfilePage } from '../pages/MemberProfilePage';
 import { EditMemberPage } from '../pages/EditMemberPage';
+import { RentDashboardPage } from '../pages/RentDashboardPage';
+import { RentRecordsPage } from '../pages/RentRecordsPage';
+import { RentDetailsPage } from '../pages/RentDetailsPage';
+import { GenerateRentPage } from '../pages/GenerateRentPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -49,9 +53,14 @@ export const AppRoutes: React.FC = () => {
         <Route path="members/:memberId" element={<MemberProfilePage />} />
         <Route path="members/:memberId/edit" element={<EditMemberPage />} />
 
+        {/* Phase 7D Rent Management Routes */}
+        <Route path="rent" element={<RentDashboardPage />} />
+        <Route path="rent/records" element={<RentRecordsPage />} />
+        <Route path="rent/records/:rentId" element={<RentDetailsPage />} />
+        <Route path="rent/generate" element={<GenerateRentPage />} />
+
         {/* Future placeholder sub-routes */}
         <Route path="allocations" element={<DashboardPlaceholderPage />} />
-        <Route path="rent" element={<DashboardPlaceholderPage />} />
         <Route path="payments" element={<DashboardPlaceholderPage />} />
         <Route path="reports" element={<DashboardPlaceholderPage />} />
         <Route path="settings" element={<DashboardPlaceholderPage />} />

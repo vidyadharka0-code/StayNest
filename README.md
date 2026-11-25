@@ -45,6 +45,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 16. [docs/PHASE_7C_MEMBER_MANAGEMENT_UI.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_MEMBER_MANAGEMENT_UI.md): Phase 7C Member Management UI, Member Directory, Registration, Profile & Bed History, Status Guard, and Filter Matrix.
 17. [docs/PHASE_7C_1_SECURITY_FINANCIAL_BROWSER_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_SECURITY_FINANCIAL_BROWSER_AUDIT.md): Phase 7C.1 KYC Security, Financial Accuracy & Browser End-to-End Verification Audit Report.
 18. [docs/PHASE_7C_1_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_FINAL_VERIFICATION.md): Phase 7C.1 Final Verification & Regression Reconciliation Report.
+19. [docs/PHASE_7D_RENT_MANAGEMENT_UI.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7D_RENT_MANAGEMENT_UI.md): Phase 7D Rent Management UI, Dashboard, Records Table, Rent Generation, Payment Integration, and Browser Verification Report.
 
 ---
 
@@ -60,6 +61,8 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 7A Frontend & Auth Tests:** `npm run test:phase7a`
 * **Phase 7B Floor, Room & Bed UI Tests:** `npm run test:phase7b`
 * **Phase 7C Member Management UI Tests:** `npm run test:phase7c`
+* **Phase 7D Rent Management UI Tests:** `npm run test:phase7d`
+* **Phase 7D Browser E2E Automation Audit (Edge):** `npm run test:phase7d:browser`
 * **Phase 7C.1 KYC Privacy & Immutability Audit:** `npm run test:audit:kyc`
 * **Phase 7C.1 Financial Accuracy & Reversal Audit:** `npm run test:audit:financial`
 * **Phase 7C.1 Partially Paid & Overdue Rent Audit:** `npm run test:audit:overdue`

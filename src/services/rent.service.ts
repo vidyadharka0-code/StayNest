@@ -137,10 +137,17 @@ export function formatRentRecordResponse(record: any) {
       ? record.payments.map((p: any) => ({
           id: p.id,
           amount: Number(p.amount),
-          paymentDate: p.paymentDate.toISOString().split("T")[0],
+          paymentDate:
+            p.paymentDate instanceof Date
+              ? p.paymentDate.toISOString().split("T")[0]
+              : String(p.paymentDate),
           paymentMethod: p.paymentMethod,
-          transactionReference: p.transactionReference,
-          createdAt: p.createdAt.toISOString(),
+          transactionReference: p.transactionReference || null,
+          createdAt: p.createdAt
+            ? p.createdAt instanceof Date
+              ? p.createdAt.toISOString()
+              : String(p.createdAt)
+            : undefined,
         }))
       : [],
   };
@@ -357,6 +364,8 @@ export async function listRentRecords(params: ListRentParams) {
             amount: true,
             paymentDate: true,
             paymentMethod: true,
+            transactionReference: true,
+            createdAt: true,
           },
         },
       },

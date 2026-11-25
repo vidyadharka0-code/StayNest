@@ -35,7 +35,7 @@ export const DashboardLayout: React.FC = () => {
     { label: "Dashboard", path: "/", icon: LayoutDashboard, ready: true },
     { label: "Floor & Rooms", path: "/floors", icon: BedDouble, ready: true },
     { label: "Members", path: "/members", icon: Users, ready: true },
-    { label: "Rent Bills", path: "/rent", icon: Receipt, ready: false },
+    { label: "Rent Bills", path: "/rent", icon: Receipt, ready: true },
     { label: "Payments", path: "/payments", icon: CreditCard, ready: false },
     { label: "Complaints", path: "/complaints", icon: MessageSquareWarning, ready: false },
     { label: "Announcements", path: "/announcements", icon: Megaphone, ready: false },
