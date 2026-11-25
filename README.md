@@ -44,6 +44,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 15. [docs/PHASE_7B_FLOOR_ROOM_BED_MANAGEMENT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7B_FLOOR_ROOM_BED_MANAGEMENT.md): Phase 7B Floor, Room & Bed Management UI, 3D Isometric Bed SVG Vector Matrix, Allocation Modal & Move-Out Workflow.
 16. [docs/PHASE_7C_MEMBER_MANAGEMENT_UI.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_MEMBER_MANAGEMENT_UI.md): Phase 7C Member Management UI, Member Directory, Registration, Profile & Bed History, Status Guard, and Filter Matrix.
 17. [docs/PHASE_7C_1_SECURITY_FINANCIAL_BROWSER_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_SECURITY_FINANCIAL_BROWSER_AUDIT.md): Phase 7C.1 KYC Security, Financial Accuracy & Browser End-to-End Verification Audit Report.
+18. [docs/PHASE_7C_1_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_FINAL_VERIFICATION.md): Phase 7C.1 Final Verification & Regression Reconciliation Report.
 
 ---
 
@@ -61,6 +62,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 7C Member Management UI Tests:** `npm run test:phase7c`
 * **Phase 7C.1 KYC Privacy & Immutability Audit:** `npm run test:audit:kyc`
 * **Phase 7C.1 Financial Accuracy & Reversal Audit:** `npm run test:audit:financial`
+* **Phase 7C.1 Partially Paid & Overdue Rent Audit:** `npm run test:audit:overdue`
 * **Phase 7C.1 Browser E2E Automation Audit (Edge):** `npm run test:audit:browser`
 * **Combined Phase 7C.1 Audit Suite:** `npm run test:audit`
 * **Full Regression Suite:** `npm run test:all`

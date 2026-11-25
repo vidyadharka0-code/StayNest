@@ -251,9 +251,24 @@ async function runBrowserE2E() {
       await page.fill('input[placeholder="e.g. Father, Mother, Guardian"]', "Father");
       await page.fill('input[placeholder="e.g. 9876543211"]', "9876543289");
 
-      // 3. Submit form
-      logStep("Submitting registration form...");
-      await page.click('button[type="submit"]');
+      // 3. Submit form and intercept POST /api/members network response
+      logStep("Submitting registration form and intercepting wire response...");
+      const [regResp] = await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/api/members") && r.request().method() === "POST"),
+        page.click('button[type="submit"]'),
+      ]);
+      const regBody = await regResp.json();
+      const regRawText = JSON.stringify(regBody);
+      if (regRawText.includes(SYNTHETIC_AADHAAR)) {
+        throw new Error(`SECURITY BREACH: POST /api/members response body contained raw KYC (${SYNTHETIC_AADHAAR})!`);
+      }
+      if (regBody.data?.member?.idProofNumber !== undefined) {
+        throw new Error("SECURITY BREACH: POST /api/members exposed raw idProofNumber in response!");
+      }
+      if (regBody.data?.member?.idProofNumberMasked !== SYNTHETIC_MASKED) {
+        throw new Error(`Expected masked KYC ${SYNTHETIC_MASKED}, received ${regBody.data?.member?.idProofNumberMasked}`);
+      }
+      logPass("Network Protection Verified: POST /api/members response body contains ONLY masked KYC, raw number absent from wire");
 
       // 4. Verify redirect to profile
       await page.waitForURL(/\/members\/\d+/, { timeout: 10000 });
@@ -297,6 +312,37 @@ async function runBrowserE2E() {
         );
       }
       logPass("DOM Security Verified: Raw identification number is completely absent from browser page source");
+
+      // Wire Response Inspection: GET /api/members/:id
+      logStep(`Inspecting GET /api/members/${createdMemberId} wire response...`);
+      const profileWireResp = await page.request.get(`${BASE_URL}/api/members/${createdMemberId}`);
+      const profileWireBody = await profileWireResp.json();
+      const profileWireText = JSON.stringify(profileWireBody);
+      if (profileWireText.includes(SYNTHETIC_AADHAAR)) {
+        throw new Error(`SECURITY BREACH: GET /api/members/:id wire response contained raw KYC (${SYNTHETIC_AADHAAR})!`);
+      }
+      if (profileWireBody.data?.member?.idProofNumber !== undefined) {
+        throw new Error("SECURITY BREACH: GET /api/members/:id exposed raw idProofNumber in response!");
+      }
+      if (profileWireBody.data?.member?.idProofNumberMasked !== SYNTHETIC_MASKED) {
+        throw new Error(`Expected masked KYC ${SYNTHETIC_MASKED}, received ${profileWireBody.data?.member?.idProofNumberMasked}`);
+      }
+      logPass("Network Protection Verified: GET /api/members/:id wire response contains ONLY masked KYC, raw number absent from wire");
+
+      // Wire Response Inspection: GET /api/members (Directory)
+      logStep("Inspecting GET /api/members directory wire response...");
+      const directoryWireResp = await page.request.get(`${BASE_URL}/api/members`);
+      const directoryWireBody = await directoryWireResp.json();
+      const directoryWireText = JSON.stringify(directoryWireBody);
+      if (directoryWireText.includes(SYNTHETIC_AADHAAR)) {
+        throw new Error(`SECURITY BREACH: GET /api/members directory response contained raw KYC (${SYNTHETIC_AADHAAR})!`);
+      }
+      for (const m of directoryWireBody.data.members) {
+        if (m.idProofNumber !== undefined) {
+          throw new Error("SECURITY BREACH: GET /api/members directory exposed raw idProofNumber!");
+        }
+      }
+      logPass("Network Protection Verified: GET /api/members directory wire response excludes all raw KYC numbers");
 
       // Verify Emergency Contact
       await page.waitForSelector("text=Kalyan Roy");
@@ -388,7 +434,36 @@ async function runBrowserE2E() {
       ]);
       const respStatus = assignmentResp.status();
       const respBody = await assignmentResp.text();
-      console.log(`    ▶ Assignment API Response: ${respStatus} ${respBody}`);
+      const assignmentJson = JSON.parse(respBody);
+      const createdAssignmentId = assignmentJson.data?.assignment?.id;
+
+      // Wire Response Inspection: POST /api/assignments
+      if (respBody.includes(SYNTHETIC_AADHAAR)) {
+        throw new Error(`SECURITY BREACH: POST /api/assignments response body contained raw KYC (${SYNTHETIC_AADHAAR})!`);
+      }
+      if (assignmentJson.data?.assignment?.member?.idProofNumber !== undefined) {
+        throw new Error("SECURITY BREACH: POST /api/assignments response exposed raw idProofNumber!");
+      }
+      if (assignmentJson.data?.assignment?.member?.idProofNumberMasked !== SYNTHETIC_MASKED) {
+        throw new Error(`Expected masked KYC ${SYNTHETIC_MASKED}, got ${assignmentJson.data?.assignment?.member?.idProofNumberMasked}`);
+      }
+      logPass("Network Protection Verified: POST /api/assignments response body contains ONLY masked KYC, raw number absent from wire");
+
+      // Wire Response Inspection: GET /api/assignments/:id
+      logStep(`Inspecting GET /api/assignments/${createdAssignmentId} wire response...`);
+      const assignDetailResp = await page.request.get(`${BASE_URL}/api/assignments/${createdAssignmentId}`);
+      const assignDetailBody = await assignDetailResp.json();
+      const assignDetailText = JSON.stringify(assignDetailBody);
+      if (assignDetailText.includes(SYNTHETIC_AADHAAR)) {
+        throw new Error(`SECURITY BREACH: GET /api/assignments/:id wire response contained raw KYC (${SYNTHETIC_AADHAAR})!`);
+      }
+      if (assignDetailBody.data?.assignment?.member?.idProofNumber !== undefined) {
+        throw new Error("SECURITY BREACH: GET /api/assignments/:id exposed raw idProofNumber!");
+      }
+      if (assignDetailBody.data?.assignment?.member?.idProofNumberMasked !== SYNTHETIC_MASKED) {
+        throw new Error(`Expected masked KYC ${SYNTHETIC_MASKED}, got ${assignDetailBody.data?.assignment?.member?.idProofNumberMasked}`);
+      }
+      logPass("Network Protection Verified: GET /api/assignments/:id wire response contains ONLY masked KYC, raw number absent from wire");
 
       await page.waitForSelector("text=Bed allocation successfully confirmed");
       logPass("Bed 101-A allocated to member successfully");

@@ -27,9 +27,10 @@
     "test:phase7c": "tsx scripts/test-phase7c.ts",
     "test:audit:kyc": "tsx scripts/test-phase7c-kyc.ts",
     "test:audit:financial": "tsx scripts/test-phase7c-financial.ts",
+    "test:audit:overdue": "tsx scripts/test-partially-paid-overdue.ts",
     "test:audit:browser": "tsx scripts/test-phase7c-browser.ts",
-    "test:audit": "tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-phase7c-browser.ts",
-    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts && tsx scripts/test-phase5b.ts && tsx scripts/test-phase6a.ts && tsx scripts/test-phase6b.ts && tsx scripts/test-phase7a.ts && tsx scripts/test-phase7b.ts && tsx scripts/test-phase7c.ts && tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-phase7c-browser.ts",
+    "test:audit": "tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-partially-paid-overdue.ts && tsx scripts/test-phase7c-browser.ts",
+    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts && tsx scripts/test-phase5b.ts && tsx scripts/test-phase6a.ts && tsx scripts/test-phase6b.ts && tsx scripts/test-phase7a.ts && tsx scripts/test-phase7b.ts && tsx scripts/test-phase7c.ts && tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-partially-paid-overdue.ts && tsx scripts/test-phase7c-browser.ts",
     "frontend:build": "cd frontend && npm run build",
     "frontend:dev": "cd frontend && npm run dev"
   },
