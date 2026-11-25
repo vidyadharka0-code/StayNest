@@ -108,7 +108,8 @@ export const EditMemberPage: React.FC = () => {
           phone: member.phone,
           email: member.email,
           idProofType: member.idProofType as any,
-          idProofNumber: '', // Requires entering updated ID number if editing KYC
+          idProofNumber: '',
+          idProofNumberMasked: member.idProofNumberMasked,
           emergencyContactName: member.emergencyContactName,
           emergencyContactRelation: member.emergencyContactRelation,
           emergencyContactPhone: member.emergencyContactPhone,

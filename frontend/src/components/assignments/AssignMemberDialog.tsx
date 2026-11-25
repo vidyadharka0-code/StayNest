@@ -132,6 +132,7 @@ export const AssignMemberDialog: React.FC<AssignMemberDialogProps> = ({
       onSuccess();
       onClose();
     } catch (err: any) {
+      console.error('[AssignMemberDialog Error]:', err?.response?.data || err?.message || err);
       const serverMsg =
         err.response?.data?.message ||
         err.response?.data?.error ||
@@ -198,7 +199,7 @@ export const AssignMemberDialog: React.FC<AssignMemberDialogProps> = ({
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
           {/* Member Selection */}
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">

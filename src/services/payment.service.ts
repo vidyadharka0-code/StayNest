@@ -638,7 +638,7 @@ export async function getMemberPaymentHistory(
   const limit = params.limit || 10;
   const skip = (page - 1) * limit;
 
-  const [total, payments] = await Promise.all([
+  const [total, payments, summaryAggregate, latestPayment] = await Promise.all([
     prisma.payment.count({ where }),
     prisma.payment.findMany({
       where,
@@ -651,6 +651,15 @@ export async function getMemberPaymentHistory(
         reversedBy: true,
       },
     }),
+    prisma.payment.aggregate({
+      where: { memberId, isReversed: false },
+      _sum: { amount: true },
+    }),
+    prisma.payment.findFirst({
+      where: { memberId, isReversed: false },
+      orderBy: { paymentDate: "desc" },
+      select: { paymentDate: true },
+    }),
   ]);
 
   return {
@@ -660,6 +669,14 @@ export async function getMemberPaymentHistory(
       phone: member.phone,
       email: member.email,
       status: member.status,
+    },
+    summary: {
+      totalPaymentsReceived: Number(summaryAggregate._sum.amount || 0),
+      lastPaymentDate: latestPayment?.paymentDate
+        ? (latestPayment.paymentDate instanceof Date
+            ? latestPayment.paymentDate.toISOString().split("T")[0]
+            : latestPayment.paymentDate)
+        : null,
     },
     payments: payments.map(formatPaymentResponse),
     pagination: {

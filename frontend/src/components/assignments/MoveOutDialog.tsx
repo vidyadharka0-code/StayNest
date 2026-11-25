@@ -116,7 +116,7 @@ export const MoveOutDialog: React.FC<MoveOutDialogProps> = ({
         )}
 
         {/* Move Out Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1 flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5 text-slate-400" />

@@ -28,6 +28,10 @@ export const MemberProfilePage: React.FC = () => {
 
   const [member, setMember] = useState<MemberProfileDto | null>(null);
   const [payments, setPayments] = useState<any[]>([]);
+  const [paymentSummary, setPaymentSummary] = useState<{
+    totalPaymentsReceived: number;
+    lastPaymentDate: string | null;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -43,10 +47,13 @@ export const MemberProfilePage: React.FC = () => {
       const res = await memberService.getMemberById(Number(memberId));
       setMember(res.data.member);
 
-      // Attempt to load payment history if available
+      // Attempt to load payment history and summary
       try {
         const payRes = await memberService.getMemberPayments(Number(memberId));
         setPayments(payRes.data.payments || []);
+        if (payRes.data.summary) {
+          setPaymentSummary(payRes.data.summary);
+        }
       } catch {
         // Non-blocking
       }
@@ -404,34 +411,98 @@ export const MemberProfilePage: React.FC = () => {
           </div>
 
           {/* Financial Summary Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-3">
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
               <CreditCard className="w-5 h-5 text-indigo-600" />
               <h2 className="text-sm font-bold text-slate-900">Financial Ledger</h2>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Rent bills and payment receipts are synchronized through the centralized billing ledger.
+            {/* Financial Metrics Summary */}
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] text-slate-400 block uppercase font-medium">Total Payments Received</span>
+                <span className="font-bold text-emerald-700 text-sm mt-0.5 block">
+                  ₹{(paymentSummary?.totalPaymentsReceived ?? 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] text-slate-400 block uppercase font-medium">Last Payment Date</span>
+                <span className="font-bold text-slate-800 text-sm mt-0.5 block">
+                  {paymentSummary?.lastPaymentDate
+                    ? new Date(paymentSummary.lastPaymentDate).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                      })
+                    : 'None'}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-[11px] text-slate-500 italic bg-slate-50/70 p-2.5 rounded-lg border border-slate-100">
+              ℹ️ Outstanding rent details are available in Rent Management.
             </p>
 
-            {payments.length > 0 ? (
-              <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
-                <span className="text-[11px] font-bold text-slate-700 block">Recent Payment Records</span>
-                {payments.slice(0, 3).map((p: any) => (
-                  <div key={p.id} className="p-2.5 rounded-lg bg-slate-50 flex items-center justify-between">
-                    <div>
-                      <span className="font-semibold text-slate-800 block">₹{Number(p.amount).toLocaleString('en-IN')}</span>
-                      <span className="text-[10px] text-slate-400">{p.paymentMethod} • {p.paymentDate?.split('T')[0]}</span>
+            {/* Recent Payment History */}
+            <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
+              <span className="text-[11px] font-bold text-slate-700 block">Recent Payment History</span>
+              {payments.length > 0 ? (
+                <div className="space-y-2">
+                  {payments.slice(0, 5).map((p: any) => (
+                    <div
+                      key={p.id}
+                      className={`p-3 rounded-xl border flex items-center justify-between transition-colors ${
+                        p.isReversed
+                          ? 'bg-rose-50/40 border-rose-100'
+                          : 'bg-slate-50/80 border-slate-100'
+                      }`}
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`font-bold ${
+                              p.isReversed ? 'text-slate-400 line-through' : 'text-slate-900'
+                            }`}
+                          >
+                            ₹{Number(p.amount).toLocaleString('en-IN')}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded border ${
+                              p.isReversed
+                                ? 'bg-rose-100 text-rose-700 border-rose-200'
+                                : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            }`}
+                          >
+                            {p.isReversed ? 'REVERSED' : 'SUCCESS'}
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-slate-500 flex items-center gap-1.5 flex-wrap">
+                          <span>{p.paymentMethod}</span>
+                          <span>•</span>
+                          <span>{p.paymentDate?.split('T')[0]}</span>
+                          {p.transactionReference && (
+                            <>
+                              <span>•</span>
+                              <span className="font-mono text-[10px] text-slate-400">
+                                Ref: {p.transactionReference}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        {p.isReversed && (
+                          <p className="text-[10px] text-rose-600 font-medium pt-0.5">
+                            Reversed {p.reversedAt ? `on ${p.reversedAt.split('T')[0]}` : ''}
+                            {p.reversalReason ? ` (${p.reversalReason})` : ''}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
-                      {p.status || 'PAID'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-[11px] text-slate-400 italic">No payments recorded yet for this member.</p>
-            )}
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-400 italic">No payments recorded yet for this member.</p>
+              )}
+            </div>
           </div>
         </div>
       </div>

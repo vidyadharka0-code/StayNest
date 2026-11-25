@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 interface MemberFormProps {
-  initialValues?: Partial<CreateMemberPayload>;
+  initialValues?: Partial<CreateMemberPayload> & { idProofNumberMasked?: string };
   isEditing?: boolean;
   onSubmit: (values: CreateMemberPayload | UpdateMemberPayload) => Promise<void>;
   onCancel: () => void;
@@ -83,7 +83,7 @@ export const MemberForm: React.FC<MemberFormProps> = ({
       return;
     }
 
-    if (!idProofNumber.trim() || idProofNumber.trim().length < 4) {
+    if (!isEditing && (!idProofNumber.trim() || idProofNumber.trim().length < 4)) {
       setErrorMessage('ID proof number must be at least 4 characters.');
       return;
     }
@@ -95,16 +95,27 @@ export const MemberForm: React.FC<MemberFormProps> = ({
 
     try {
       setIsSubmitting(true);
-      await onSubmit({
-        fullName: fullName.trim(),
-        phone: phone.trim(),
-        email: email.trim() || null,
-        idProofType,
-        idProofNumber: idProofNumber.trim(),
-        emergencyContactName: emergencyContactName.trim(),
-        emergencyContactRelation: emergencyContactRelation.trim(),
-        emergencyContactPhone: emergencyContactPhone.trim(),
-      });
+      if (isEditing) {
+        await onSubmit({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim() || null,
+          emergencyContactName: emergencyContactName.trim(),
+          emergencyContactRelation: emergencyContactRelation.trim(),
+          emergencyContactPhone: emergencyContactPhone.trim(),
+        });
+      } else {
+        await onSubmit({
+          fullName: fullName.trim(),
+          phone: phone.trim(),
+          email: email.trim() || null,
+          idProofType,
+          idProofNumber: idProofNumber.trim(),
+          emergencyContactName: emergencyContactName.trim(),
+          emergencyContactRelation: emergencyContactRelation.trim(),
+          emergencyContactPhone: emergencyContactPhone.trim(),
+        });
+      }
     } catch (err: any) {
       const serverMsg =
         err.response?.data?.message ||
@@ -118,7 +129,7 @@ export const MemberForm: React.FC<MemberFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form noValidate onSubmit={handleSubmit} className="space-y-6">
       {/* Error Alert Box */}
       {errorMessage && (
         <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5">
@@ -203,12 +214,17 @@ export const MemberForm: React.FC<MemberFormProps> = ({
           {/* ID Proof Type */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              ID Proof Type <span className="text-rose-500">*</span>
+              ID Proof Type {isEditing ? <span className="text-slate-400 font-normal">(Immutable)</span> : <span className="text-rose-500">*</span>}
             </label>
             <select
+              disabled={isEditing}
               value={idProofType}
               onChange={(e) => setIdProofType(e.target.value as IdProofType)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className={`w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 font-medium ${
+                isEditing
+                  ? 'bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200'
+                  : 'bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500'
+              }`}
             >
               {idTypes.map((t) => (
                 <option key={t} value={t}>
@@ -221,21 +237,33 @@ export const MemberForm: React.FC<MemberFormProps> = ({
           {/* ID Proof Number */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              ID Proof Document Number <span className="text-rose-500">*</span>
+              ID Proof Document Number {isEditing ? <span className="text-slate-400 font-normal">(Immutable)</span> : <span className="text-rose-500">*</span>}
             </label>
             <input
               type="text"
-              required
+              required={!isEditing}
+              disabled={isEditing}
+              readOnly={isEditing}
               minLength={4}
               maxLength={50}
               placeholder="e.g. 12-digit Aadhaar / PAN"
-              value={idProofNumber}
+              value={isEditing ? (initialValues?.idProofNumberMasked || '••••••••') : idProofNumber}
               onChange={(e) => setIdProofNumber(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium font-mono"
+              className={`w-full px-3.5 py-2 text-sm rounded-xl border font-medium font-mono ${
+                isEditing
+                  ? 'bg-slate-50 text-slate-500 cursor-not-allowed border-slate-200'
+                  : 'border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500'
+              }`}
             />
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Securely stored; masked as XXXXXXXX1234 in public UI
-            </p>
+            {isEditing ? (
+              <p className="text-[11px] text-amber-700 font-medium mt-1">
+                🔒 KYC proof is verified & immutable. For corrections, contact property management.
+              </p>
+            ) : (
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Securely stored; masked as XXXXXXXX1234 in public UI
+              </p>
+            )}
           </div>
         </div>
       </div>

@@ -82,15 +82,8 @@ export const updateMemberSchema = z
       .optional()
       .nullable()
       .or(z.literal("")),
-    idProofType: z
-      .enum(["Aadhaar", "PAN", "Passport", "Driving License", "Voter ID", "Other"])
-      .optional(),
-    idProofNumber: z
-      .string()
-      .trim()
-      .min(4, "ID proof number must be at least 4 characters")
-      .max(50, "ID proof number cannot exceed 50 characters")
-      .optional(),
+    idProofType: z.any().optional(),
+    idProofNumber: z.any().optional(),
     emergencyContactName: z
       .string()
       .trim()
@@ -114,10 +107,37 @@ export const updateMemberSchema = z
       )
       .optional(),
   })
-  .refine(
-    (data) => Object.keys(data).length > 0,
-    "At least one field must be provided for update"
-  );
+  .superRefine((data, ctx) => {
+    if (data.idProofType !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["idProofType"],
+        message: "KYC identification document type is immutable and cannot be updated via profile updates",
+      });
+    }
+    if (data.idProofNumber !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["idProofNumber"],
+        message: "KYC identification document number is immutable and cannot be updated via profile updates",
+      });
+    }
+    const editableKeys = [
+      "fullName",
+      "phone",
+      "email",
+      "emergencyContactName",
+      "emergencyContactRelation",
+      "emergencyContactPhone",
+    ] as const;
+    const hasEditableField = editableKeys.some((k) => data[k] !== undefined);
+    if (!hasEditableField && data.idProofType === undefined && data.idProofNumber === undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "At least one editable field must be provided for update",
+      });
+    }
+  });
 
 export const updateMemberStatusSchema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"], {

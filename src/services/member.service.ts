@@ -357,6 +357,16 @@ export async function updateMember(
     throw new AppError("Member not found", 404, undefined, "MEMBER_NOT_FOUND");
   }
 
+  // Enforce KYC immutability (defense in depth)
+  if ((data as any).idProofType !== undefined || (data as any).idProofNumber !== undefined) {
+    throw new AppError(
+      "KYC identification document fields are immutable and cannot be updated via profile updates.",
+      400,
+      { fields: ["idProofType", "idProofNumber"] },
+      "IMMUTABLE_KYC_FIELD"
+    );
+  }
+
   // Handle phone uniqueness if changed
   let updatedPhone: string | undefined = undefined;
   if (data.phone) {
@@ -405,8 +415,6 @@ export async function updateMember(
       ...(data.fullName ? { fullName: data.fullName.trim() } : {}),
       ...(updatedPhone ? { phone: updatedPhone } : {}),
       ...(updatedEmail !== undefined ? { email: updatedEmail } : {}),
-      ...(data.idProofType ? { idProofType: data.idProofType } : {}),
-      ...(data.idProofNumber ? { idProofNumber: data.idProofNumber.trim() } : {}),
       ...(data.emergencyContactName ? { emergencyContactName: data.emergencyContactName.trim() } : {}),
       ...(data.emergencyContactRelation ? { emergencyContactRelation: data.emergencyContactRelation.trim() } : {}),
       ...(data.emergencyContactPhone ? { emergencyContactPhone: normalizePhone(data.emergencyContactPhone) } : {}),

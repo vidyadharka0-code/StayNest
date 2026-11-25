@@ -52,7 +52,15 @@ export const memberService = {
     return res.data;
   },
 
-  async getMemberPayments(memberId: number): Promise<ApiResponse<{ payments: any[] }>> {
+  async getMemberPayments(memberId: number): Promise<
+    ApiResponse<{
+      payments: any[];
+      summary?: {
+        totalPaymentsReceived: number;
+        lastPaymentDate: string | null;
+      };
+    }>
+  > {
     const res = await api.get(`/members/${memberId}/payments`);
     return res.data;
   },
