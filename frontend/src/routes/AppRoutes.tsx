@@ -17,6 +17,8 @@ import { RentDetailsPage } from '../pages/RentDetailsPage';
 import { GenerateRentPage } from '../pages/GenerateRentPage';
 import { PaymentsPage } from '../pages/PaymentsPage';
 import { PaymentDetailsPage } from '../pages/PaymentDetailsPage';
+import { ComplaintsPage } from '../pages/ComplaintsPage';
+import { ComplaintDetailsPage } from '../pages/ComplaintDetailsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -64,6 +66,10 @@ export const AppRoutes: React.FC = () => {
         {/* Phase 7E Payment Collection Routes */}
         <Route path="payments" element={<PaymentsPage />} />
         <Route path="payments/:paymentId" element={<PaymentDetailsPage />} />
+
+        {/* Phase 7F Complaints & Maintenance Management Routes */}
+        <Route path="complaints" element={<ComplaintsPage />} />
+        <Route path="complaints/:complaintId" element={<ComplaintDetailsPage />} />
 
         {/* Future placeholder sub-routes */}
         <Route path="allocations" element={<DashboardPlaceholderPage />} />
