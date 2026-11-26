@@ -1,5 +1,5 @@
 /**
- * StayNest – Phase 7D Payment Management Types
+ * StayNest – Phase 7E Payment Collection Management Types
  */
 
 import { RentStatus } from './rent.types';
@@ -69,14 +69,74 @@ export interface RecordPaymentPayload {
   notes?: string | null;
 }
 
+export interface ReversePaymentPayload {
+  reason: string;
+  notes?: string;
+}
+
+export interface ListPaymentsParams {
+  page?: number;
+  limit?: number;
+  paymentMethod?: PaymentMethod;
+  startDate?: string;
+  endDate?: string;
+  memberId?: number;
+  rentRecordId?: number;
+  billingMonth?: number;
+  billingYear?: number;
+  transactionReference?: string;
+}
+
+export interface PaymentPaginationDto {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface PaymentListResponse {
+  records: PaymentDto[];
+  pagination: PaymentPaginationDto;
+}
+
+export interface PaymentMethodCollection {
+  method: PaymentMethod;
+  amount: number;
+  count: number;
+}
+
+export interface PaymentDateCollection {
+  date: string;
+  totalAmount: number;
+  count: number;
+}
+
 export interface PaymentSummaryDto {
   totalCollected: number;
-  totalTransactions: number;
-  reversedCount: number;
+  paymentCount?: number;
+  totalTransactions?: number;
+  reversedCount?: number;
   cashCollection: number;
   upiCollection: number;
   bankTransferCollection: number;
   cardCollection: number;
   chequeCollection: number;
   otherCollection: number;
+  collectionsByMethod?: PaymentMethodCollection[];
+  collectionsByDate?: PaymentDateCollection[];
+}
+
+export interface ReversalResultDto {
+  payment: PaymentDto;
+  reversal: {
+    paymentId: number;
+    reversedAt: string;
+    reversalReason: string;
+    reversedByUserId?: number;
+    previousAmountPaid: number;
+    newAmountPaid: number;
+    totalDue: number;
+    remainingBalance: number;
+    revisedRentStatus: RentStatus;
+  };
 }

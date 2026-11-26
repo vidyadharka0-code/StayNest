@@ -3,10 +3,26 @@ import { ApiResponse } from '../types/auth.types';
 import {
   PaymentDto,
   RecordPaymentPayload,
+  ReversePaymentPayload,
+  ListPaymentsParams,
+  PaymentListResponse,
   PaymentSummaryDto,
+  ReversalResultDto,
 } from '../types/payment.types';
 
 export const paymentService = {
+  /**
+   * List payments with optional filters and pagination
+   */
+  async listPayments(
+    params?: ListPaymentsParams
+  ): Promise<ApiResponse<PaymentListResponse>> {
+    const res = await api.get<ApiResponse<PaymentListResponse>>('/payments', {
+      params,
+    });
+    return res.data;
+  },
+
   /**
    * Record a full or partial rent payment
    */
@@ -23,13 +39,16 @@ export const paymentService = {
   },
 
   /**
-   * Reverse an existing payment with mandatory reason
+   * Reverse an existing payment with mandatory reason and optional notes
    */
   async reversePayment(
     paymentId: number,
-    payload: { reason: string; notes?: string }
-  ): Promise<ApiResponse<{ payment: PaymentDto; rentRecord: any }>> {
-    const res = await api.post(`/payments/${paymentId}/reverse`, payload);
+    payload: ReversePaymentPayload
+  ): Promise<ApiResponse<ReversalResultDto>> {
+    const res = await api.post<ApiResponse<ReversalResultDto>>(
+      `/payments/${paymentId}/reverse`,
+      payload
+    );
     return res.data;
   },
 
@@ -49,6 +68,7 @@ export const paymentService = {
     billingYear?: number;
     startDate?: string;
     endDate?: string;
+    paymentMethod?: string;
   }): Promise<ApiResponse<PaymentSummaryDto>> {
     const res = await api.get<ApiResponse<PaymentSummaryDto>>('/payments/summary', { params });
     return res.data;

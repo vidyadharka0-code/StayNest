@@ -47,6 +47,7 @@ StayNest is a high-performance, purpose-built operations and room management sys
 18. [docs/PHASE_7C_1_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_FINAL_VERIFICATION.md): Phase 7C.1 Final Verification & Regression Reconciliation Report.
 19. [docs/PHASE_7D_RENT_MANAGEMENT_UI.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7D_RENT_MANAGEMENT_UI.md): Phase 7D Rent Management UI, Dashboard, Records Table, Rent Generation, Payment Integration, and Browser Verification Report.
 20. [docs/PHASE_7D_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7D_FINAL_VERIFICATION.md): Phase 7D Final Audit, Test Count Reconciliation & Financial UI Verification Report.
+21. [docs/PHASE_7E_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7E_IMPLEMENTATION_REPORT.md): Phase 7E Payment Collection Management UI, Payments Center, Reversal Management, and Browser Verification Report.
 
 ---
 
@@ -64,6 +65,8 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 7C Member Management UI Tests:** `npm run test:phase7c`
 * **Phase 7D Rent Management UI Tests:** `npm run test:phase7d`
 * **Phase 7D Browser E2E Automation Audit (Edge):** `npm run test:phase7d:browser`
+* **Phase 7E Payment Collection UI Tests:** `npm run test:phase7e`
+* **Phase 7E Browser E2E Automation Audit (Edge):** `npm run test:phase7e:browser`
 * **Phase 7C.1 KYC Privacy & Immutability Audit:** `npm run test:audit:kyc`
 * **Phase 7C.1 Financial Accuracy & Reversal Audit:** `npm run test:audit:financial`
 * **Phase 7C.1 Partially Paid & Overdue Rent Audit:** `npm run test:audit:overdue`
