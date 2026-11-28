@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnnouncementDto } from '../../types/announcement.types';
-import { AlertTriangle, X } from 'lucide-react';
+import { Archive, X, ShieldCheck } from 'lucide-react';
 
 interface Props {
   isOpen: boolean;
@@ -23,14 +23,14 @@ export const AnnouncementDeleteDialog: React.FC<Props> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-red-50/50">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-amber-50/50">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
-              <AlertTriangle className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+              <Archive className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-base">Delete Announcement</h3>
-              <p className="text-xs text-slate-500">This action cannot be undone</p>
+              <h3 className="font-bold text-slate-900 text-base">Archive Announcement</h3>
+              <p className="text-xs text-slate-500">Preserves historical communication audit</p>
             </div>
           </div>
           <button
@@ -45,14 +45,17 @@ export const AnnouncementDeleteDialog: React.FC<Props> = ({
         {/* Content */}
         <div className="p-6">
           <p className="text-sm text-slate-700 mb-3">
-            Are you sure you want to delete the announcement:
+            Are you sure you want to archive this published announcement?
           </p>
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-sm font-semibold text-slate-900 mb-4">
             &ldquo;{announcement.title}&rdquo;
           </div>
-          <p className="text-xs text-slate-500">
-            Residents will no longer see this broadcast in their announcements feed.
-          </p>
+          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg flex items-start gap-2 text-xs text-emerald-800">
+            <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <span>
+              <strong>History Preserved:</strong> This announcement will be hidden from the resident feed, but permanently retained in your archived audit history. Dispatched notifications remain valid.
+            </span>
+          </div>
         </div>
 
         {/* Actions */}
@@ -69,9 +72,10 @@ export const AnnouncementDeleteDialog: React.FC<Props> = ({
             type="button"
             onClick={onConfirm}
             disabled={isDeleting}
-            className="px-5 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-lg shadow-sm transition-all"
+            aria-label="Delete announcement"
+            className="px-5 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 disabled:opacity-50 rounded-lg shadow-sm transition-all"
           >
-            {isDeleting ? 'Deleting...' : 'Delete Announcement'}
+            {isDeleting ? 'Archiving...' : 'Archive Announcement'}
           </button>
         </div>
       </div>

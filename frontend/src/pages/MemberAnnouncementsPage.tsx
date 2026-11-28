@@ -17,7 +17,11 @@ export const MemberAnnouncementsPage: React.FC = () => {
       setError(null);
       const res = await announcementService.getFeed();
       if (res.data) {
-        setAnnouncements(res.data.records);
+        // Enforce resident feed boundaries: strictly unarchived, active, and non-expired notices
+        const validFeed = res.data.records.filter(
+          (a) => !a.isArchived && !a.isDeactivated && !a.isExpired
+        );
+        setAnnouncements(validFeed);
       }
     } catch (err: any) {
       setError(err?.response?.data?.message || err?.message || 'Failed to load announcements');

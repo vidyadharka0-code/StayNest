@@ -36,6 +36,7 @@
     "test:phase7f:browser": "tsx scripts/test-phase7f-browser.ts",
     "test:phase7g": "tsx scripts/test-phase7g.ts",
     "test:phase7g:browser": "tsx scripts/test-phase7g-browser.ts",
+    "test:phase7g1": "tsx scripts/test-phase7g1.ts",
     "test:phase7h": "tsx scripts/test-phase7h.ts",
     "test:phase7h:browser": "tsx scripts/test-phase7h-browser.ts",
     "test:opening:browser": "tsx scripts/test-opening-page-browser.ts",
@@ -45,7 +46,7 @@
     "test:audit:browser": "tsx scripts/test-phase7c-browser.ts",
     "test:audit": "tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-partially-paid-overdue.ts && tsx scripts/test-phase7c-browser.ts",
     "test:reconcile": "tsx scripts/reconcile-all-tests.ts",
-    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts && tsx scripts/test-phase5b.ts && tsx scripts/test-phase6a.ts && tsx scripts/test-phase6b.ts && tsx scripts/test-phase7a.ts && tsx scripts/test-phase7b.ts && tsx scripts/test-phase7c.ts && tsx scripts/test-phase7d.ts && tsx scripts/test-phase7d-browser.ts && tsx scripts/test-phase7e.ts && tsx scripts/test-phase7e-browser.ts && tsx scripts/test-phase7f.ts && tsx scripts/test-phase7f-browser.ts && tsx scripts/test-phase7g.ts && tsx scripts/test-phase7g-browser.ts && tsx scripts/test-phase7h.ts && tsx scripts/test-phase7h-browser.ts && tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-partially-paid-overdue.ts && tsx scripts/test-phase7c-browser.ts",
+    "test:all": "tsx scripts/test-auth.ts && tsx scripts/test-phase4.ts && tsx scripts/test-phase5a.ts && tsx scripts/test-phase5b.ts && tsx scripts/test-phase6a.ts && tsx scripts/test-phase6b.ts && tsx scripts/test-phase7a.ts && tsx scripts/test-phase7b.ts && tsx scripts/test-phase7c.ts && tsx scripts/test-phase7d.ts && tsx scripts/test-phase7d-browser.ts && tsx scripts/test-phase7e.ts && tsx scripts/test-phase7e-browser.ts && tsx scripts/test-phase7f.ts && tsx scripts/test-phase7f-browser.ts && tsx scripts/test-phase7g.ts && tsx scripts/test-phase7g-browser.ts && tsx scripts/test-phase7g1.ts && tsx scripts/test-phase7h.ts && tsx scripts/test-phase7h-browser.ts && tsx scripts/test-phase7c-kyc.ts && tsx scripts/test-phase7c-financial.ts && tsx scripts/test-partially-paid-overdue.ts && tsx scripts/test-phase7c-browser.ts",
     "frontend:build": "cd frontend && npm run build",
     "frontend:dev": "cd frontend && npm run dev"
   },

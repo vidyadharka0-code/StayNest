@@ -8,6 +8,7 @@ import React, {
   useImperativeHandle,
   useSyncExternalStore,
 } from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as THREE from "three";
 import { cn } from "@/lib/utils";
 
@@ -52,8 +53,8 @@ const l = {
   useSyncExternalStore,
 };
 const n = {
-  jsx: React.createElement,
-  jsxs: React.createElement,
+  jsx: _jsx,
+  jsxs: _jsxs,
 };
 
 let m=["#5227FF","#FF9FFC"],f="ABCEGKRSXZ0235689",h=Math.log(.16),d=Math.log(1.7)-h,p=2*Math.PI,v=Math.PI/180,g=(e,t,a,n,l,o,r=[],i=null,u=0,s=0,c=0,m=0)=>({side:e,at:t,level:a,thick:n,tone:l,hot:o,drift:.12,out:u,outLevel:s,outTone:l,inn:c,innLevel:m,band:i,glints:r}),x=[g(1,.56,1,1.05,.05,.1,[{at:.97,span:.3,amp:1.6,pace:1}],[.6,.78],.3,.36,.16,.5),g(-1,.7,1,1.05,.3,1,[{at:.93,span:.26,amp:1.25,pace:.9}],[.57,.81],.2,.3,.24,.36),g(-1,.3,.8,1.4,0,.05,[{at:.4,span:.32,amp:1,pace:.6}],[.33,.46],.16,.5,.08,.3),g(1,.83,.8,1,.45,1,[{at:.6,span:.24,amp:1.2,pace:1.15}],[.79,.94],.1,.24,.12,.24),g(1,.27,.7,1.4,0,.05,[{at:.55,span:.34,amp:.9,pace:.65}],[.3,.41],.14,.4,.1,.44),g(-1,.97,.75,1,.5,1,[{at:.66,span:.24,amp:1.15,pace:1.1}],[.9,1.06],.1,.2,.12,.2),g(1,1.24,.6,1,.35,.8,[{at:.45,span:.24,amp:.9,pace:1.25}],[1.16,1.32],.08,.18,.08,.18),g(-1,1.3,.55,1,.4,.9,[{at:.5,span:.24,amp:.85,pace:1.2}],[1.22,1.38],.08,.18,.08,.18)],w=[g(1,1,.7,.85,.05,.1,[{at:.72,span:.26,amp:.95,pace:1.3}]),g(-1,.15,.5,.9,.75,1,[{at:.9,span:.5,amp:.5,pace:.7}],null,.05,.16),g(1,.15,.3,.8,.4,.6,[{at:1.05,span:.5,amp:.3,pace:.6}]),g(-1,1.12,.22,.8,.4,.5,[],null,.12,.12),g(1,.68,.2,.75,.35,.5),g(-1,.5,.18,.75,.3,.5,[],null,0,0,.1,.1),g(1,.44,.16,.75,.2,.4),g(-1,1.23,.18,.75,.4,.5,[],null,.1,.1),g(1,.94,.15,.7,.4,.5),g(-1,.86,.17,.7,.45,.5),g(-1,1.42,.16,.75,.4,.5,[],null,.12,.1),g(1,1.12,.13,.7,.3,.4),g(-1,.21,.16,.75,.2,.4),g(-1,1.6,.12,.7,.4,.5),g(1,1.36,.1,.7,.35,.4),g(1,.38,.14,.75,.15,.3)],b=`

@@ -141,6 +141,11 @@ async function runOpeningPageBrowserTests() {
 
     const vaporText = await page.locator('[data-testid="brand-vapor-container"]').textContent();
     testAssert(vaporText?.includes("StayNest"), `Vapor Type displays brand text 'StayNest' (content: '${vaporText}')`);
+    testAssert(!vaporText?.includes("0:"), `No unwanted '0:' prefix in brand container text (content: '${vaporText}')`);
+
+    const vaporWords = await page.locator('[data-vapor-word]').allTextContents();
+    testAssert(vaporWords.length > 0 && vaporWords[0] === "StayNest", `Vapor word span exact text is 'StayNest' without numeric prefix (received: '${vaporWords[0]}')`);
+    testAssert(!vaporWords.some((w) => w.startsWith("0:")), `No vapor word starts with '0:' prefix`);
 
     // ---------------------------------------------------------------------------
     // Scenario D: Tagline "Smart Living. Simplified." Rendered
@@ -189,6 +194,10 @@ async function runOpeningPageBrowserTests() {
     const mobileButton = await page.waitForSelector('[data-testid="enter-staynest-button"]');
     const buttonBox = await mobileButton.boundingBox();
     testAssert(!!buttonBox && buttonBox.width > 200 && buttonBox.height >= 44, `Enter StayNest button meets touch target accessibility (w: ${buttonBox?.width}px, h: ${buttonBox?.height}px)`);
+
+    const mobileVaporWords = await page.locator('[data-vapor-word]').allTextContents();
+    testAssert(mobileVaporWords.length > 0 && mobileVaporWords[0] === "StayNest", `Mobile viewport Vapor word is exactly 'StayNest' without prefix (received: '${mobileVaporWords[0]}')`);
+    testAssert(!mobileVaporWords.some((w) => w.startsWith("0:")), `No '0:' prefix present on mobile viewport`);
 
     // ---------------------------------------------------------------------------
     // Scenario G: Authenticated User Navigation Logic

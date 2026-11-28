@@ -68,20 +68,42 @@ export const announcementService = {
 
   /**
    * Deactivate or reactivate an announcement (Owner only)
+   * DEF-7G-05: Supports providing newExpiresAt for expired announcements
    */
   async updateStatus(
     id: number,
-    isActive: boolean
+    isActive: boolean,
+    newExpiresAt?: string
   ): Promise<ApiResponse<AnnouncementDto>> {
     const res = await api.patch<ApiResponse<AnnouncementDto>>(
       `/announcements/${id}/status`,
-      { isActive }
+      { isActive, ...(newExpiresAt ? { newExpiresAt } : {}) }
     );
     return res.data;
   },
 
   /**
-   * Delete an announcement (Owner only)
+   * Archive an announcement (soft delete to preserve history, Owner only)
+   */
+  async archive(id: number): Promise<ApiResponse<AnnouncementDto>> {
+    const res = await api.patch<ApiResponse<AnnouncementDto>>(
+      `/announcements/${id}/archive`
+    );
+    return res.data;
+  },
+
+  /**
+   * Restore an archived announcement (Owner only)
+   */
+  async restore(id: number): Promise<ApiResponse<AnnouncementDto>> {
+    const res = await api.patch<ApiResponse<AnnouncementDto>>(
+      `/announcements/${id}/restore`
+    );
+    return res.data;
+  },
+
+  /**
+   * Delete an announcement (soft-archives published notices to preserve history, Owner only)
    */
   async delete(id: number): Promise<ApiResponse<{ id: number }>> {
     const res = await api.delete<ApiResponse<{ id: number }>>(

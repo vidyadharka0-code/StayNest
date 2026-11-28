@@ -49,6 +49,9 @@ StayNest is a high-performance, purpose-built operations and room management sys
 20. [docs/PHASE_7D_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7D_FINAL_VERIFICATION.md): Phase 7D Final Audit, Test Count Reconciliation & Financial UI Verification Report.
 21. [docs/PHASE_7E_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7E_IMPLEMENTATION_REPORT.md): Phase 7E Payment Collection Management UI, Payments Center, Reversal Management, and Browser Verification Report.
 22. [docs/PHASE_7F_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7F_IMPLEMENTATION_REPORT.md): Phase 7F Complaints & Maintenance Management UI, Lifecycle Tracking, Investigation Audits, and Browser Verification Report.
+23. [docs/PHASE_7G_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G_IMPLEMENTATION_REPORT.md): Phase 7G Announcements & Notifications Management UI, Real-Time Community Broadcasts, Notification Center, and Browser Verification Report.
+24. [docs/PHASE_7G_FINAL_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G_FINAL_AUDIT.md): Phase 7G Independent Audit & Data Preservation Verification Report.
+25. [docs/PHASE_7G1_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G1_IMPLEMENTATION_REPORT.md): Phase 7G.1 Announcement Integrity & Audit-History Remediation Report.
 
 ---
 
@@ -70,6 +73,10 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 7E Browser E2E Automation Audit (Edge):** `npm run test:phase7e:browser`
 * **Phase 7F Complaints & Maintenance UI Tests:** `npm run test:phase7f`
 * **Phase 7F Browser E2E Automation Audit (Edge):** `npm run test:phase7f:browser`
+* **Phase 7G Announcements & Notifications UI Tests:** `npm run test:phase7g`
+* **Phase 7G Browser E2E Automation Audit (Edge):** `npm run test:phase7g:browser`
+* **Phase 7G.1 Announcement Integrity & Audit-History Remediation Tests:** `npm run test:phase7g1`
+* **Phase 7F.1 Test Database Verification:** `npm run test:db:verify`
 * **Phase 7C.1 KYC Privacy & Immutability Audit:** `npm run test:audit:kyc`
 * **Phase 7C.1 Financial Accuracy & Reversal Audit:** `npm run test:audit:financial`
 * **Phase 7C.1 Partially Paid & Overdue Rent Audit:** `npm run test:audit:overdue`

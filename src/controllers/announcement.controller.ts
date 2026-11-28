@@ -6,6 +6,8 @@ import {
   getAnnouncementById,
   updateAnnouncement,
   updateAnnouncementStatus,
+  archiveAnnouncement,
+  restoreAnnouncement,
   deleteAnnouncement,
 } from "../services/announcement.service.js";
 import { sendSuccess } from "../utils/response.js";
@@ -38,12 +40,13 @@ export async function listAnnouncementsHandler(
 }
 
 export async function getAnnouncementFeedHandler(
-  _req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
-    const result = await getAnnouncementFeed();
+    const userRole = req.user?.role;
+    const result = await getAnnouncementFeed(undefined, userRole);
     sendSuccess(res, result, "Announcement feed retrieved successfully", 200);
   } catch (error) {
     next(error);
@@ -85,14 +88,42 @@ export async function updateAnnouncementStatusHandler(
 ): Promise<void> {
   try {
     const id = Number(req.params.id);
-    const { isActive } = req.body;
-    const result = await updateAnnouncementStatus(id, isActive);
+    const { isActive, newExpiresAt } = req.body;
+    const result = await updateAnnouncementStatus(id, isActive, newExpiresAt);
     sendSuccess(
       res,
       result,
       isActive ? "Announcement activated successfully" : "Announcement deactivated successfully",
       200
     );
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function archiveAnnouncementHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const id = Number(req.params.id);
+    const result = await archiveAnnouncement(id);
+    sendSuccess(res, result, "Announcement archived successfully to preserve communication history", 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function restoreAnnouncementHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const id = Number(req.params.id);
+    const result = await restoreAnnouncement(id);
+    sendSuccess(res, result, "Announcement restored successfully", 200);
   } catch (error) {
     next(error);
   }
@@ -105,8 +136,8 @@ export async function deleteAnnouncementHandler(
 ): Promise<void> {
   try {
     const id = Number(req.params.id);
-    await deleteAnnouncement(id);
-    sendSuccess(res, { id }, "Announcement deleted successfully", 200);
+    const result = await deleteAnnouncement(id);
+    sendSuccess(res, result, "Announcement archived successfully to preserve communication history", 200);
   } catch (error) {
     next(error);
   }

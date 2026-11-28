@@ -6,6 +6,8 @@ import {
   getAnnouncementByIdHandler,
   updateAnnouncementHandler,
   updateAnnouncementStatusHandler,
+  archiveAnnouncementHandler,
+  restoreAnnouncementHandler,
   deleteAnnouncementHandler,
 } from "../controllers/announcement.controller.js";
 import { authenticate, requireRole } from "../middleware/auth.middleware.js";
@@ -74,7 +76,23 @@ router.patch(
   updateAnnouncementStatusHandler
 );
 
-// Delete announcement (Owner only)
+// Archive announcement (Owner only)
+router.patch(
+  "/:id/archive",
+  requireRole(UserRole.OWNER),
+  validateRequest({ params: announcementIdParamSchema, paramStatusCode: 404 }),
+  archiveAnnouncementHandler
+);
+
+// Restore archived announcement (Owner only)
+router.patch(
+  "/:id/restore",
+  requireRole(UserRole.OWNER),
+  validateRequest({ params: announcementIdParamSchema, paramStatusCode: 404 }),
+  restoreAnnouncementHandler
+);
+
+// Delete announcement (Owner only: soft-archives published announcements to preserve audit history)
 router.delete(
   "/:id",
   requireRole(UserRole.OWNER),

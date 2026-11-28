@@ -1,5 +1,6 @@
 export type AnnouncementPriority = 'NORMAL' | 'IMPORTANT' | 'CRITICAL';
-export type AnnouncementStatus = 'ACTIVE' | 'EXPIRED';
+export type AnnouncementStatus = 'ACTIVE' | 'EXPIRED' | 'ARCHIVED';
+export type AnnouncementLifecycleStatus = 'ACTIVE' | 'EXPIRED' | 'DEACTIVATED' | 'ARCHIVED';
 
 export interface AnnouncementAuthorDto {
   id: number;
@@ -16,8 +17,13 @@ export interface AnnouncementDto {
   content: string;
   priority: AnnouncementPriority;
   expiresAt: string | null;
+  originalExpiresAt?: string | null;
   status: AnnouncementStatus;
+  isActive: boolean;
   isExpired: boolean;
+  isDeactivated?: boolean;
+  isArchived?: boolean;
+  lifecycleStatus?: AnnouncementLifecycleStatus;
   createdAt: string;
   updatedAt: string;
   author?: AnnouncementAuthorDto;
@@ -27,6 +33,8 @@ export interface AnnouncementMetricsDto {
   total: number;
   activeCount: number;
   expiredCount: number;
+  deactivatedCount?: number;
+  archivedCount?: number;
   criticalCount: number;
 }
 
@@ -35,7 +43,8 @@ export interface ListAnnouncementsParams {
   limit?: number;
   search?: string;
   priority?: AnnouncementPriority;
-  status?: 'ALL' | 'ACTIVE' | 'EXPIRED';
+  status?: 'ALL' | 'ACTIVE' | 'EXPIRED' | 'ARCHIVED' | 'DEACTIVATED';
+  includeArchived?: boolean;
 }
 
 export interface ListAnnouncementsResponse {

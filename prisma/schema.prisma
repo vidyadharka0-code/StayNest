@@ -357,15 +357,18 @@ model ComplaintUpdate {
 }
 
 model Announcement {
-  id           Int                  @id @default(autoincrement())
-  propertyId   Int                  @map("property_id")
-  authorUserId Int                  @map("author_user_id")
-  title        String               @db.VarChar(200)
-  content      String               @db.Text
-  priority     AnnouncementPriority @default(NORMAL)
-  expiresAt    DateTime?            @map("expires_at") @db.Date
-  createdAt    DateTime             @default(now()) @map("created_at")
-  updatedAt    DateTime             @updatedAt @map("updated_at")
+  id                Int                  @id @default(autoincrement())
+  propertyId        Int                  @map("property_id")
+  authorUserId      Int                  @map("author_user_id")
+  title             String               @db.VarChar(200)
+  content           String               @db.Text
+  priority          AnnouncementPriority @default(NORMAL)
+  expiresAt         DateTime?            @map("expires_at") @db.Date
+  originalExpiresAt DateTime?            @map("original_expires_at") @db.Date
+  isDeactivated     Boolean              @default(false) @map("is_deactivated")
+  isArchived        Boolean              @default(false) @map("is_archived")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
 
   // Relations
   property Property @relation(fields: [propertyId], references: [id], onDelete: Restrict)
@@ -373,6 +376,8 @@ model Announcement {
 
   @@index([propertyId], map: "idx_announcements_property")
   @@index([priority], map: "idx_announcements_priority")
+  @@index([isArchived], map: "idx_announcements_archived")
+  @@index([isDeactivated], map: "idx_announcements_deactivated")
   @@map("announcements")
 }
 

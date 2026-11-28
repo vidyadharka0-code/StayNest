@@ -7,8 +7,8 @@ interface Props {
   onSearchChange: (value: string) => void;
   priority: AnnouncementPriority | '';
   onPriorityChange: (value: AnnouncementPriority | '') => void;
-  status: 'ALL' | 'ACTIVE' | 'EXPIRED';
-  onStatusChange: (value: 'ALL' | 'ACTIVE' | 'EXPIRED') => void;
+  status: 'ALL' | 'ACTIVE' | 'EXPIRED' | 'ARCHIVED' | 'DEACTIVATED';
+  onStatusChange: (value: 'ALL' | 'ACTIVE' | 'EXPIRED' | 'ARCHIVED' | 'DEACTIVATED') => void;
   onReset: () => void;
 }
 
@@ -65,12 +65,16 @@ export const AnnouncementFilters: React.FC<Props> = ({
         <select
           id="filter-status-select"
           value={status}
-          onChange={(e) => onStatusChange(e.target.value as 'ALL' | 'ACTIVE' | 'EXPIRED')}
+          onChange={(e) =>
+            onStatusChange(e.target.value as 'ALL' | 'ACTIVE' | 'EXPIRED' | 'ARCHIVED' | 'DEACTIVATED')
+          }
           className="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
         >
-          <option value="ALL">All Status</option>
+          <option value="ALL">All Active & Expired</option>
           <option value="ACTIVE">Active Only</option>
           <option value="EXPIRED">Expired Only</option>
+          <option value="DEACTIVATED">Deactivated Only</option>
+          <option value="ARCHIVED">Archived History</option>
         </select>
 
         {/* Reset Filters */}

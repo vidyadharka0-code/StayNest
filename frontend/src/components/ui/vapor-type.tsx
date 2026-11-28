@@ -9,6 +9,7 @@ import React, {
   useImperativeHandle,
   useSyncExternalStore,
 } from "react";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as THREE from "three";
 import { cn } from "@/lib/utils";
 
@@ -49,8 +50,8 @@ const n = {
   useSyncExternalStore,
 };
 const r = {
-  jsx: React.createElement,
-  jsxs: React.createElement,
+  jsx: _jsx,
+  jsxs: _jsxs,
 };
 
 let p = ["Imagine", "Create", "Inspire"], c = ["left", "right", "center", "top", "scatter"], f = (e, t, a) => Math.min(a, Math.max(t, e)), m = e => { let t = window.matchMedia("(prefers-reduced-motion: reduce)"); return t.addEventListener("change", e), () => t.removeEventListener("change", e) }, v = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, h = { position: "absolute", width: 1, height: 1, padding: 0, margin: -1, overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0 }, g = { display: "grid" }, x = `

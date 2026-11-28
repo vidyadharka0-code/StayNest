@@ -32,6 +32,7 @@ const suites: Array<{ script: string; name: string }> = [
   { script: "scripts/test-phase7f-browser.ts", name: "Phase 7F Playwright Browser Suite" },
   { script: "scripts/test-phase7g.ts", name: "Phase 7G Announcements & Notifications" },
   { script: "scripts/test-phase7g-browser.ts", name: "Phase 7G Playwright Browser Suite" },
+  { script: "scripts/test-phase7g1.ts", name: "Phase 7G.1 Announcement Integrity & Remediation" },
   { script: "scripts/test-phase7h.ts", name: "Phase 7H Member Portal Integration" },
   { script: "scripts/test-phase7h-browser.ts", name: "Phase 7H Playwright Browser Suite" },
   { script: "scripts/test-phase7c-kyc.ts", name: "Phase 7C.1 KYC Security Audit" },

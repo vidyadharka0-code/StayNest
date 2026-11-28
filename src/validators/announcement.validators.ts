@@ -52,6 +52,10 @@ export const updateAnnouncementSchema = z.object({
 
 export const updateAnnouncementStatusSchema = z.object({
   isActive: z.boolean({ required_error: "isActive boolean flag is required" }),
+  newExpiresAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Expiration date must be in YYYY-MM-DD format")
+    .optional(),
 });
 
 export const listAnnouncementsSchema = z.object({
@@ -59,7 +63,8 @@ export const listAnnouncementsSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
   search: z.string().trim().optional(),
   priority: z.nativeEnum(AnnouncementPriority).optional(),
-  status: z.enum(["ALL", "ACTIVE", "EXPIRED"]).default("ALL"),
+  status: z.enum(["ALL", "ACTIVE", "EXPIRED", "ARCHIVED", "DEACTIVATED"]).default("ALL"),
+  includeArchived: z.coerce.boolean().optional(),
 });
 
 export const announcementIdParamSchema = z.object({
