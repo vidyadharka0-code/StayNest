@@ -9,6 +9,7 @@ export interface MemberDashboardData {
   room: {
     hasAssignment: boolean;
     assignmentId?: number;
+    propertyName?: string;
     startDate?: string;
     floorName: string;
     floorNumber: number;
@@ -17,9 +18,12 @@ export interface MemberDashboardData {
     sharingType?: string;
     agreedMonthlyRent: number;
     rentDueDay: number;
+    status?: string;
   };
   rent: {
     hasRecord: boolean;
+    hasCurrentMonthRecord?: boolean;
+    currentMonth?: string;
     rentRecordId?: number;
     billingPeriod: string;
     dueDate: string;
@@ -37,12 +41,39 @@ export interface MemberDashboardData {
     paymentDate: string | null;
     billingPeriod?: string;
   };
+  recentPayments?: Array<{
+    id: number;
+    amount: number;
+    paymentMethod: string;
+    transactionReference: string;
+    paymentDate: string;
+    billingPeriod: string;
+    isReversed: boolean;
+    status: string;
+    hasReceipt: boolean;
+  }>;
   complaints: {
     total: number;
     open: number;
     inProgress: number;
     resolved: number;
   };
+  recentComplaints?: Array<{
+    id: number;
+    category: string;
+    title: string;
+    description: string;
+    priority: string;
+    status: string;
+    roomNumber: string;
+    createdAt: string;
+    latestUpdate: {
+      comment: string;
+      authorName: string;
+      authorRole: string;
+      createdAt: string;
+    } | null;
+  }>;
   announcements: Array<{
     id: number;
     title: string;
@@ -50,6 +81,15 @@ export interface MemberDashboardData {
     priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
     createdAt: string;
     expiresAt: string | null;
+  }>;
+  recentNotifications?: Array<{
+    id: number;
+    title: string;
+    message: string;
+    type: string;
+    isRead: boolean;
+    actionUrl: string | null;
+    createdAt: string;
   }>;
   unreadNotificationsCount: number;
 }

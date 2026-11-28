@@ -52,6 +52,8 @@ StayNest is a high-performance, purpose-built operations and room management sys
 23. [docs/PHASE_7G_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G_IMPLEMENTATION_REPORT.md): Phase 7G Announcements & Notifications Management UI, Real-Time Community Broadcasts, Notification Center, and Browser Verification Report.
 24. [docs/PHASE_7G_FINAL_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G_FINAL_AUDIT.md): Phase 7G Independent Audit & Data Preservation Verification Report.
 25. [docs/PHASE_7G1_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G1_IMPLEMENTATION_REPORT.md): Phase 7G.1 Announcement Integrity & Audit-History Remediation Report.
+26. [docs/PHASE_7G1_FINAL_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G1_FINAL_AUDIT.md): Phase 7G.1 Final Independent Read-Only Audit Report.
+27. [docs/PHASE_7H_RESIDENT_DASHBOARD_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7H_RESIDENT_DASHBOARD_IMPLEMENTATION_REPORT.md): Phase 7H Resident Dashboard & Self-Service Portal Implementation Report.
 
 ---
 
@@ -76,6 +78,8 @@ StayNest is a high-performance, purpose-built operations and room management sys
 * **Phase 7G Announcements & Notifications UI Tests:** `npm run test:phase7g`
 * **Phase 7G Browser E2E Automation Audit (Edge):** `npm run test:phase7g:browser`
 * **Phase 7G.1 Announcement Integrity & Audit-History Remediation Tests:** `npm run test:phase7g1`
+* **Phase 7H Resident Dashboard API & Unit Tests:** `npm run test:phase7h`
+* **Phase 7H Browser E2E Automation Audit (Edge):** `npm run test:phase7h:browser`
 * **Phase 7F.1 Test Database Verification:** `npm run test:db:verify`
 * **Phase 7C.1 KYC Privacy & Immutability Audit:** `npm run test:audit:kyc`
 * **Phase 7C.1 Financial Accuracy & Reversal Audit:** `npm run test:audit:financial`

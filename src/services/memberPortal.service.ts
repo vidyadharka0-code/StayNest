@@ -80,6 +80,7 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
     ? {
         hasAssignment: true,
         assignmentId: activeAssignment.id,
+        propertyName: "StayNest – Bengaluru",
         startDate: activeAssignment.startDate.toISOString().split("T")[0],
         floorName: activeAssignment.bed.room.floor.name,
         floorNumber: activeAssignment.bed.room.floor.floorNumber,
@@ -88,15 +89,18 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
         sharingType: activeAssignment.bed.room.roomType.sharingType,
         agreedMonthlyRent: Number(activeAssignment.agreedMonthlyRent),
         rentDueDay: activeAssignment.rentDueDay,
+        status: activeAssignment.status,
       }
     : {
         hasAssignment: false,
+        propertyName: "StayNest – Bengaluru",
         floorName: "Unassigned",
         floorNumber: 0,
         roomNumber: "None",
         bedNumber: "None",
         agreedMonthlyRent: 0,
         rentDueDay: 5,
+        status: "NONE",
       };
 
   // 2. Current Month Rent Summary
@@ -116,6 +120,8 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
   const rentSummary = latestRentRecord
     ? {
         hasRecord: true,
+        hasCurrentMonthRecord: Boolean(currentRent),
+        currentMonth: currentMonthStr,
         rentRecordId: latestRentRecord.id,
         billingPeriod: latestRentRecord.billingPeriod,
         dueDate: latestRentRecord.dueDate.toISOString().split("T")[0],
@@ -129,6 +135,8 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
       }
     : {
         hasRecord: false,
+        hasCurrentMonthRecord: false,
+        currentMonth: currentMonthStr,
         billingPeriod: currentMonthStr,
         dueDate: `${currentMonthStr}-05`,
         totalDue: roomDetails.agreedMonthlyRent,
@@ -137,17 +145,19 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
         status: "PENDING",
       };
 
-  // 3. Latest Payment Activity
-  const latestPayment = await prisma.payment.findFirst({
+  // 3. Payment Activity (Recent 5 payments + backwards-compatible latestPayment)
+  const recentPaymentsList = await prisma.payment.findMany({
     where: {
       memberId: member.id,
-      isReversed: false,
     },
     orderBy: [{ paymentDate: "desc" }, { id: "desc" }],
+    take: 5,
     include: {
       rentRecord: { select: { billingPeriod: true } },
     },
   });
+
+  const latestPayment = recentPaymentsList.find((p) => !p.isReversed) || recentPaymentsList[0];
 
   const paymentSummary = latestPayment
     ? {
@@ -165,8 +175,20 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
         paymentDate: null,
       };
 
-  // 4. Complaint Metrics
-  const [totalComplaints, openComplaints, inProgressComplaints, resolvedComplaints] =
+  const formattedRecentPayments = recentPaymentsList.map((p) => ({
+    id: p.id,
+    amount: Number(p.amount),
+    paymentMethod: p.paymentMethod,
+    transactionReference: p.transactionReference || "Direct Receipt",
+    paymentDate: p.paymentDate.toISOString().split("T")[0],
+    billingPeriod: p.rentRecord?.billingPeriod || "N/A",
+    isReversed: p.isReversed,
+    status: p.isReversed ? "REVERSED" : "SUCCESS",
+    hasReceipt: !p.isReversed,
+  }));
+
+  // 4. Complaint Metrics & Recent Complaints
+  const [totalComplaints, openComplaints, inProgressComplaints, resolvedComplaints, recentComplaintsList] =
     await Promise.all([
       prisma.complaint.count({ where: { memberId: member.id } }),
       prisma.complaint.count({
@@ -181,15 +203,33 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
           status: { in: [ComplaintStatus.RESOLVED, ComplaintStatus.CLOSED] },
         },
       }),
+      prisma.complaint.findMany({
+        where: { memberId: member.id },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+        include: {
+          room: { select: { roomNumber: true } },
+          updates: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+            include: {
+              author: { select: { name: true, role: true } },
+            },
+          },
+        },
+      }),
     ]);
 
-  // 5. Active Community Announcements (Top 3 active)
+  // 5. Active Community Announcements (Top 3 active, strictly excluding archived & deactivated)
   const todayISTStr = getTodayISTString();
+  const todayISTDate = new Date(`${todayISTStr}T00:00:00.000Z`);
   const activeAnnouncements = await prisma.announcement.findMany({
     where: {
+      isArchived: false,
+      isDeactivated: false,
       OR: [
         { expiresAt: null },
-        { expiresAt: { gte: new Date(`${todayISTStr}T00:00:00.000Z`) } },
+        { expiresAt: { gte: todayISTDate } },
       ],
     },
     orderBy: { createdAt: "desc" },
@@ -204,10 +244,26 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
     },
   });
 
-  // 6. Unread Notifications Count
-  const unreadNotificationsCount = await prisma.notification.count({
-    where: { userId: user.id, isRead: false },
-  });
+  // 6. Notifications (Recent 5 notifications + unread count)
+  const [unreadNotificationsCount, recentNotificationsList] = await Promise.all([
+    prisma.notification.count({
+      where: { userId: user.id, isRead: false },
+    }),
+    prisma.notification.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        message: true,
+        type: true,
+        isRead: true,
+        actionUrl: true,
+        createdAt: true,
+      },
+    }),
+  ]);
 
   return {
     member: {
@@ -220,12 +276,31 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
     room: roomDetails,
     rent: rentSummary,
     payment: paymentSummary,
+    recentPayments: formattedRecentPayments,
     complaints: {
       total: totalComplaints,
       open: openComplaints,
       inProgress: inProgressComplaints,
       resolved: resolvedComplaints,
     },
+    recentComplaints: recentComplaintsList.map((c) => ({
+      id: c.id,
+      category: c.category,
+      title: c.title,
+      description: c.description,
+      priority: c.priority,
+      status: c.status,
+      roomNumber: c.room.roomNumber,
+      createdAt: c.createdAt.toISOString(),
+      latestUpdate: c.updates?.[0]
+        ? {
+            comment: c.updates[0].comment,
+            authorName: c.updates[0].author.name,
+            authorRole: c.updates[0].author.role,
+            createdAt: c.updates[0].createdAt.toISOString(),
+          }
+        : null,
+    })),
     announcements: activeAnnouncements.map((a) => ({
       id: a.id,
       title: a.title,
@@ -233,6 +308,15 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
       priority: a.priority,
       createdAt: a.createdAt.toISOString(),
       expiresAt: a.expiresAt ? a.expiresAt.toISOString().split("T")[0] : null,
+    })),
+    recentNotifications: recentNotificationsList.map((n) => ({
+      id: n.id,
+      title: n.title,
+      message: n.message,
+      type: n.type,
+      isRead: n.isRead,
+      actionUrl: n.actionUrl,
+      createdAt: n.createdAt.toISOString(),
     })),
     unreadNotificationsCount,
   };
