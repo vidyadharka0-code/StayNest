@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 import http from "http";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";

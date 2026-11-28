@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 /**
  * StayNest – Phase 7F Integration Test Suite
  *

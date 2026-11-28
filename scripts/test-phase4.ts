@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 import http from "http";
 import { createApp } from "../src/app.js";
 import { prisma } from "../src/config/prisma.js";

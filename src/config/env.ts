@@ -2,8 +2,12 @@ import dotenv from "dotenv";
 import { z } from "zod";
 import { logger } from "../utils/logger.js";
 
-// Load .env variables into process.env
-dotenv.config();
+// Load .env variables into process.env (or .env.test if in test mode)
+if (process.env.NODE_ENV === "test") {
+  dotenv.config({ path: ".env.test", override: true });
+} else {
+  dotenv.config();
+}
 
 const INSECURE_DEFAULT_SECRET = "staynest-super-secure-jwt-secret-key-min-32-chars-long";
 

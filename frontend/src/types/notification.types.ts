@@ -1,7 +1,3 @@
-/**
- * StayNest – Phase 7F Notification Types
- */
-
 export type NotificationType =
   | 'RENT_DUE'
   | 'PAYMENT_RECEIVED'
@@ -15,7 +11,7 @@ export interface NotificationDto {
   message: string;
   type: NotificationType;
   isRead: boolean;
-  actionUrl?: string | null;
+  actionUrl: string | null;
   createdAt: string;
 }
 

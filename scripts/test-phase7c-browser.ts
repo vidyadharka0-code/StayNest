@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 /**
  * StayNest – Phase 7C.1: Actual Browser End-to-End Automation Test Suite
  *

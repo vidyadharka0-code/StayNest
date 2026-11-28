@@ -1,6 +1,8 @@
 import React, { useState } from "react";
-import { Outlet, NavLink } from "react-router-dom";
+import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useNotifications } from "../context/NotificationContext";
+import { NotificationBadge } from "../components/notifications/NotificationBadge";
 import {
   LayoutDashboard,
   BedDouble,
@@ -14,13 +16,16 @@ import {
   LogOut,
   Menu,
   X,
-  ShieldCheck,
 } from "lucide-react";
 
 export const DashboardLayout: React.FC = () => {
   const { user, logout } = useAuth();
+  const { unreadCount } = useNotifications();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const isOwner = user?.role === "OWNER";
 
   const handleLogout = async () => {
     try {
@@ -31,17 +36,36 @@ export const DashboardLayout: React.FC = () => {
     }
   };
 
-  const navItems = [
+  const ownerNavItems = [
     { label: "Dashboard", path: "/", icon: LayoutDashboard, ready: true },
     { label: "Floor & Rooms", path: "/floors", icon: BedDouble, ready: true },
     { label: "Members", path: "/members", icon: Users, ready: true },
     { label: "Rent Bills", path: "/rent", icon: Receipt, ready: true },
     { label: "Payments", path: "/payments", icon: CreditCard, ready: true },
     { label: "Complaints", path: "/complaints", icon: MessageSquareWarning, ready: true },
-    { label: "Announcements", path: "/announcements", icon: Megaphone, ready: false },
-    { label: "Notifications", path: "/notifications", icon: Bell, ready: false },
+    { label: "Announcements", path: "/announcements", icon: Megaphone, ready: true },
+    {
+      label: "Notifications",
+      path: "/notifications",
+      icon: Bell,
+      ready: true,
+      badge: unreadCount,
+    },
     { label: "Settings", path: "/settings", icon: Settings, ready: false },
   ];
+
+  const memberNavItems = [
+    { label: "Announcements", path: "/member/announcements", icon: Megaphone, ready: true },
+    {
+      label: "Notifications",
+      path: "/notifications",
+      icon: Bell,
+      ready: true,
+      badge: unreadCount,
+    },
+  ];
+
+  const navItems = isOwner ? ownerNavItems : memberNavItems;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
@@ -53,13 +77,30 @@ export const DashboardLayout: React.FC = () => {
           </div>
           <span className="font-bold text-lg tracking-tight">StayNest</span>
         </div>
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-md hover:bg-slate-800 text-slate-300"
-          aria-label="Toggle navigation menu"
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => navigate("/notifications")}
+            className="relative p-2 rounded-md hover:bg-slate-800 text-slate-300"
+            aria-label="View notifications"
+          >
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <NotificationBadge
+                count={unreadCount}
+                className="absolute top-1 right-1"
+              />
+            )}
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-md hover:bg-slate-800 text-slate-300"
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Sidebar Navigation */}
@@ -76,7 +117,9 @@ export const DashboardLayout: React.FC = () => {
             </div>
             <div>
               <h1 className="font-bold text-white text-lg tracking-tight">StayNest</h1>
-              <p className="text-xs text-slate-400">Bengaluru PG Manager</p>
+              <p className="text-xs text-slate-400">
+                {isOwner ? "Bengaluru PG Manager" : "PG Resident Portal"}
+              </p>
             </div>
           </div>
 
@@ -102,11 +145,17 @@ export const DashboardLayout: React.FC = () => {
                     <Icon className="w-4 h-4 flex-shrink-0" />
                     <span>{item.label}</span>
                   </div>
-                  {!item.ready && (
-                    <span className="text-[10px] font-semibold bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">
-                      Soon
-                    </span>
-                  )}
+
+                  <div className="flex items-center gap-1.5">
+                    {item.badge !== undefined && item.badge > 0 && (
+                      <NotificationBadge count={item.badge} />
+                    )}
+                    {!item.ready && (
+                      <span className="text-[10px] font-semibold bg-slate-800 text-slate-400 px-1.5 py-0.5 rounded border border-slate-700">
+                        Soon
+                      </span>
+                    )}
+                  </div>
                 </NavLink>
               );
             })}
@@ -117,11 +166,13 @@ export const DashboardLayout: React.FC = () => {
         <div className="p-4 border-t border-slate-800 bg-slate-950/40">
           <div className="flex items-center justify-between mb-3 px-1">
             <div className="min-w-0 pr-2">
-              <p className="text-xs font-semibold text-white truncate">{user?.name || "PG Owner"}</p>
+              <p className="text-xs font-semibold text-white truncate">
+                {user?.name || (isOwner ? "PG Owner" : "Resident")}
+              </p>
               <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
             </div>
             <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20">
-              OWNER
+              {user?.role || "MEMBER"}
             </span>
           </div>
           <button
@@ -137,22 +188,7 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Top Navbar */}
-        <header className="hidden md:flex bg-white border-b border-slate-200 px-8 py-4 items-center justify-between shadow-xs">
-          <div>
-            <h2 className="text-base font-semibold text-slate-800">Owner Portal</h2>
-            <p className="text-xs text-slate-500">Bengaluru Main Branch · 36 Rooms · 128 Beds</p>
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full font-medium">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>Verified Owner Session</span>
-            </div>
-          </div>
-        </header>
-
-        {/* Dynamic Page Container */}
-        <main className="p-4 sm:p-6 md:p-8 flex-1">
+        <main className="flex-1">
           <Outlet />
         </main>
       </div>

@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 /**
  * StayNest – Phase 7E: Playwright Browser End-to-End Test Suite
  *

@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 /**
  * StayNest – Verification Test: Partially Paid & Overdue Rent Lifecycle
  *

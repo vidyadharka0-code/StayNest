@@ -1,3 +1,4 @@
+import "./test-preflight.js";
 /**
  * StayNest – Phase 7C.1: Financial Accuracy & Payment Audit Test Suite
  *
