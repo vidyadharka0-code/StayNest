@@ -7,11 +7,11 @@ Welcome to the **StayNest PG Management System** demonstration walkthrough. This
 **Demonstration Duration**: 10 to 15 minutes  
 **Target Market**: Bengaluru, Karnataka, India  
 **Key Architectural Highlights**:
-- 3D interactive Three.js hero entrance canvas
-- Sub-96 kB entry bundle with route-level code splitting
-- Zero-overbooking MySQL 8.0 stored virtual generated columns
-- Immutable financial ledger with atomic payment reversals
-- Zero client-side token exposure (HTTP-only cookies throughout)
+- High-performance React Bits Pro Vapor Type typography and ASCII Stream WebGL particle canvas on `/`
+- Sub-96 kB entry bundle with route-level code splitting (Three.js isolated from initial preload)
+- Zero-overbooking MySQL 8.0 stored virtual generated columns (`active_bed_id`, `active_member_id`)
+- Immutable financial ledger with atomic payment reversals and pessimistic row locking
+- Zero client-side token exposure (Single secure HTTP-only cookie with `tokenVersion` invalidation)
 - 24 regression suites with 1,887 passing verifications
 
 ---
@@ -49,17 +49,17 @@ npm run dev
 
 ## 4. Step-by-Step Demonstration Script (10–15 Minutes)
 
-### Phase 1: 3D Interactive Opening Experience (2 Minutes)
+### Phase 1: High-Performance Opening Experience (2 Minutes)
 1. Navigate to `http://localhost:5173/`.
 2. **Observe**:
-   - High-performance 3D canvas rendering an interactive architectural floorplan of StayNest PG.
-   - Smooth orbital camera controls (drag to rotate, scroll to zoom).
-   - Glassmorphic role selection cards (`Property Administration` vs `Resident Portal`).
-   - Web Audio ambient background sound effects (toggleable).
+   - Atmospheric hero canvas featuring React Bits Pro **Vapor Type** condensing typography and a WebGL **ASCII Stream** particle funnel.
+   - Smooth particle flow and responsive dark aesthetic.
+   - Reduced-motion accessibility detection (`prefers-reduced-motion`) which gracefully presents static typography.
+   - Direct navigation link to sign in.
 3. **Architecture Note to Evaluator**:
-   - `OpeningPage` and Three.js (`vendor-three`, 517 kB) are 100% lazy-loaded.
+   - `OpeningPage` and Three.js (`vendor-three`, 517 kB) are 100% lazy-loaded via `React.lazy()`.
    - Visiting `/login` or administrative routes preloads zero Three.js code, keeping the initial payload under 96 kB!
-4. Click **"Enter as Property Owner"** to navigate to `/login`.
+4. Click **"Enter StayNest"** or **"Sign In"** to navigate to `/login`.
 
 ---
 
@@ -67,7 +67,7 @@ npm run dev
 1. Sign in as `owner@staynest.com` / `Owner@123`.
 2. **Inspect Session Security**:
    - Open Chrome DevTools $\rightarrow$ Application $\rightarrow$ Local Storage. Note that it is **completely empty**!
-   - Navigate to Application $\rightarrow$ Cookies. Note `accessToken` and `refreshToken` are stored with `HttpOnly`, `SameSite=Lax`.
+   - Navigate to Application $\rightarrow$ Cookies. Note `staynest_token` is stored with `HttpOnly`, `SameSite=Lax`.
 3. **Observe Owner Dashboard**:
    - Live KPI cards: Total Beds (128), Available Beds (128), Occupied (0), Maintenance (0).
    - Quick action bar: Allocate Bed, Record Payment, Post Notice, Log Expense.
@@ -80,8 +80,8 @@ npm run dev
 2. Filter by **Floor 2** and room type **AC**.
 3. Select Room **201** (Triple Sharing, Beds 201-A, 201-B, 201-C).
 4. **Key Technical Highlight – Stored Virtual Generated Columns**:
-   - Explain how `activeKey = IF(isActive, bedId, NULL)` prevents double-booking at the database engine level (`ER_DUP_ENTRY`).
-   - Even if two managers click allocate simultaneously on the exact same millisecond, MySQL guarantees exactly one succeeds and the other receives a clean transaction rejection.
+   - Explain how MySQL stored generated columns (`active_bed_id = IF(status = 'ACTIVE', bed_id, NULL)`) prevent double-booking at the database engine level via unique index `uq_active_bed`.
+   - Even if two managers submit allocations concurrently on the exact same millisecond, MySQL guarantees exactly one succeeds and the other receives `ER_DUP_ENTRY` / Prisma `P2002`.
 
 ---
 
@@ -95,7 +95,7 @@ npm run dev
    - Aadhaar Number: `5566-7788-9900`
 3. Click **Save Resident**.
 4. **Observe KYC Redaction**:
-   - The member record displays `Aadhaar: XXXX-XXXX-9900`.
+   - The member record displays `Aadhaar: XXXXXXXX9900`.
    - Shoulder-surfing protection is strictly enforced.
 
 ---
@@ -108,7 +108,7 @@ npm run dev
 5. Open the receipt modal and demonstrate printable thermal receipt layout.
 6. **Demonstrate Reversal Invariant**:
    - Click **"Reverse Payment"** $\rightarrow$ Provide reason: *"Tenant entered incorrect UPI reference; re-settling via NEFT"*.
-   - Observe that the payment is **never deleted**; `isReversed` is set to `true`, and the rent record balance immediately updates back to `₹9,500 DUE`.
+   - Observe that the payment is **never deleted**; `is_reversed` is set to `true`, and the rent record balance immediately updates back to `₹9,500 DUE`.
 
 ---
 
@@ -125,7 +125,7 @@ npm run dev
 
 ## 5. Post-Demo Clean Slate Reset
 
-After completing the demonstration, reset both databases back to the pristine portfolio baseline:
+After completing the demonstration, verify and reset test databases back to the pristine portfolio baseline:
 ```bash
 # Verify regression test integrity
 npm run test:reconcile

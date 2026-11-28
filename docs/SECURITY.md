@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary & Security Posture
 
-StayNest is architected around the core security principles of **Defense in Depth**, **Least Privilege**, **Zero Client-Side Token Exposure**, and **Strict Tenant Isolation**. Designed for PG hostel operations managing identity and financial transactions, the platform enforces hardened cryptographic authentication, strict HTTP-only cookie session handling, role-based access control (RBAC), and runtime input validation.
+StayNest is architected around the core security principles of **Defense in Depth**, **Least Privilege**, **Zero Client-Side Token Exposure**, and **Strict Tenant Isolation**. Designed for PG hostel operations managing identity and financial transactions, the platform enforces hardened cryptographic authentication, strict HTTP-only cookie session handling, server-side token invalidation, role-based access control (RBAC), and runtime input validation.
 
 ---
 
@@ -17,34 +17,54 @@ sequenceDiagram
     participant DB as MySQL Database
 
     User->>API: POST /api/auth/login (email, password)
-    API->>DB: Query User & verify bcrypt password hash
-    API->>DB: Store RefreshToken & increment tokenVersion
-    API-->>User: Set-Cookie: accessToken (HTTP-only, 15m)<br/>Set-Cookie: refreshToken (HTTP-only, 7d)
+    API->>DB: Query User & verify bcrypt password hash (timing-safe)
+    API->>DB: Read user.tokenVersion
+    API-->>User: Set-Cookie: staynest_token (HTTP-only, SameSite, Secure, 7d)
     
     Note over User,API: Subsequent Authenticated Request
-    User->>API: GET /api/members (Cookies sent automatically)
-    API->>Auth: Extract JWT from HTTP-only Cookie
-    Auth->>Auth: Verify signature & expiration
-    Auth->>API: Attach req.user (id, role, memberId)
+    User->>API: GET /api/members (Cookie sent automatically by browser)
+    API->>Auth: Extract staynest_token from HTTP-only Cookie
+    Auth->>Auth: Verify JWT signature (HS256) & expiration
+    Auth->>DB: Query User active status & tokenVersion
+    Auth->>Auth: Verify user.tokenVersion === payload.tokenVersion
+    Auth->>API: Attach req.user (id, role, etc.)
     API->>DB: Execute query with tenant/role filter
     API-->>User: JSON Response payload
 
-    Note over User,API: Token Expiration & Refresh Flow
-    User->>API: POST /api/auth/refresh-token
-    API->>DB: Verify refreshToken signature & tokenVersion in DB
-    API-->>User: Issue refreshed accessToken cookie
+    Note over User,API: Session Termination & Server-Side Invalidation Flow
+    User->>API: POST /api/auth/logout (or /change-password)
+    API->>DB: UPDATE users SET token_version = token_version + 1
+    API-->>User: Clear-Cookie: staynest_token
+    Note over User,API: Any prior token now instantly rejected with 401 SESSION_REVOKED
 ```
 
-### 2.1 Zero Client-Side Token Exposure
-- **No `localStorage` or `sessionStorage` Tokens**: Neither access tokens nor refresh tokens are ever stored in browser `localStorage`, `sessionStorage`, or JavaScript window objects.
-- **Double Cookie Architecture**:
-  - `accessToken`: Short-lived (15 minutes), signed with `JWT_SECRET`, transmitted via HTTP-only, Secure (in production), SameSite cookie.
-  - `refreshToken`: Long-lived (7 days), signed with `JWT_REFRESH_SECRET`, stored hashed in the `RefreshToken` database table.
-- **XSS Immunity for Sessions**: Because JavaScript execution contexts cannot access HTTP-only cookies, client-side Cross-Site Scripting (XSS) attacks cannot exfiltrate user session credentials.
+### 2.1 Single Secure HTTP-Only Cookie Session Model
+- **Zero Client-Side Token Exposure**: Neither access tokens nor refresh tokens are ever stored in browser `localStorage`, `sessionStorage`, or JavaScript window variables.
+- **Single HTTP-Only Session Cookie**:
+  - **Cookie Name**: `env.COOKIE_NAME` (configured as `staynest_token`).
+  - **Cookie Security Attributes**:
+    - `httpOnly: true`: Completely inaccessible to client-side JavaScript (`document.cookie` cannot inspect or steal the session token), eliminating session theft via Cross-Site Scripting (XSS).
+    - `secure: env.NODE_ENV === "production"`: Enforced over HTTPS in production.
+    - `sameSite: env.NODE_ENV === "production" ? "strict" : "lax"`: Mitigates cross-site request forgery attacks.
+    - `path: "/"`: Available across all application routes.
+    - `maxAge: 7 * 24 * 60 * 60 * 1000`: 7-day session window.
+- **JWT Signature & Algorithms**:
+  - Tokens are signed with `env.JWT_SECRET` (minimum 32 characters enforced at startup).
+  - Explicit algorithm pinning to `HS256` prevents algorithm downgrade and `"none"`-algorithm spoofing attacks.
 
-### 2.2 Token Revocation & Versioning
-- Users have an integer `tokenVersion` stored in the database.
-- Administrative password resets, credential updates, or global session termination invalidate all active refresh tokens instantly by incrementing `tokenVersion`.
+### 2.2 Server-Side Session Invalidation (`tokenVersion`)
+- The `users` database table maintains an integer column `token_version` (default: 1).
+- The signed JWT payload contains `{ userId, email, role, tokenVersion }`.
+- On every protected request, `src/middleware/auth.middleware.ts` extracts the user record and verifies:
+  ```typescript
+  if (user.tokenVersion !== payload.tokenVersion) {
+    throw new AppError("Your session has been invalidated or revoked. Please log in again.", 401, undefined, "SESSION_REVOKED");
+  }
+  ```
+- **Instant Revocation**:
+  - When a user logs out (`logoutUser`), the server executes `prisma.user.update({ data: { tokenVersion: { increment: 1 } } })`.
+  - When a user changes their password (`changeUserPassword`), the server increments `tokenVersion` and issues a newly signed cookie for the new version.
+  - All existing tokens signed with previous `tokenVersion` values are immediately rendered invalid across all devices.
 
 ---
 
@@ -56,20 +76,14 @@ The system distinguishes between three distinct authorization roles:
 | :--- | :--- | :--- | :--- |
 | **`OWNER`** | System-wide Property Administrator | Full access to rooms, beds, members, rent rolls, payments, financial reversals, expenses, audit logs, and analytics. | None within the property instance. |
 | **`MANAGER`** | Operational PG Warden | Manage member onboarding, bed assignments, payments, announcements, and complaints. | Cannot reverse finalized financial payments; cannot purge audit logs. |
-| **`MEMBER`** | Resident (Student / Working Professional) | Access to Resident Dashboard, personal tenancy details, rent payment receipts, complaint submission, and property announcements. | Strictly isolated to personal records (`req.user.memberId`). Cannot view other residents' data. |
+| **`MEMBER`** | Resident (Student / Working Professional) | Access to Resident Dashboard, personal tenancy details, rent payment receipts, complaint submission, and property announcements. | Strictly isolated to personal records (`req.user`). Cannot view other residents' data. |
 
-### 3.1 Resident Tenant Isolation Guard
-Resident requests to `/api/member-portal/*` pass through an ownership verification middleware (`authorizeResident`):
-```typescript
-export const authorizeResident = (req: Request, res: Response, next: NextFunction) => {
-  if (req.user?.role !== 'MEMBER' || !req.user?.memberId) {
-    return res.status(403).json({ success: false, message: 'Forbidden: Resident access required' });
-  }
-  // Enforces that database queries explicitly filter by req.user.memberId
-  next();
-};
-```
-This pattern mathematically eliminates Insecure Direct Object Reference (IDOR) vulnerabilities across resident endpoints.
+### 3.1 Resident Tenant Isolation & IDOR Elimination
+Resident requests to `/api/member-portal/*` pass through strict identity resolution:
+1. `requireRole(UserRole.MEMBER)` ensures only verified residents access the portal.
+2. The controller never accepts `memberId` from URL route parameters or request bodies.
+3. The service layer resolves the resident via `getMemberForUser(req.user)` using the authenticated user's verified phone/email.
+4. Ownership checks on receipts (`payment.memberId === member.id`) and complaints (`complaint.memberId === member.id`) return HTTP 404 if a user attempts to probe resources belonging to other residents.
 
 ---
 
@@ -77,9 +91,8 @@ This pattern mathematically eliminates Insecure Direct Object Reference (IDOR) v
 
 ### 4.1 KYC Redaction Standard
 Residents submit government-issued identification (Aadhaar, PAN, Voter ID, Passport) during onboarding.
-- **API Redaction**: Endpoints serving member details to frontends automatically mask identity numbers:
-  - Aadhaar: `XXXX-XXXX-1234` (only last 4 digits visible).
-  - PAN: `ABCDE****F` (first 5 and last 1 preserved, internal digits masked).
+- **API Redaction**: Endpoints serving member details to frontends automatically mask identity numbers using `maskIdProof()`:
+  - Aadhaar / ID Proof: `XXXXXXXX9012` (only last 4 digits visible).
 - **Frontend Display**: Read-only labels clearly indicate masked status to prevent inadvertent shoulder-surfing disclosure in shared PG spaces.
 
 ---
@@ -91,16 +104,18 @@ Every incoming mutation (`POST`, `PUT`, `PATCH`) is validated against strict Zod
 - Type safety is enforced at runtime, stripping unknown properties (`strip()`).
 - Coercion vulnerabilities and SQL injection strings are rejected with structured `400 Bad Request` validation error payloads.
 
-### 5.2 HTTP Security Headers
+### 5.2 CSRF & Origin Protection
+The `src/middleware/csrfProtection.ts` middleware verifies `Origin` and `Referer` headers for all state-changing HTTP methods (`POST`, `PUT`, `PATCH`, `DELETE`):
+- Confirms requests originate from allowed host headers or configured CORS origins (`CORS_ORIGIN`).
+- Blocks untrusted cross-origin requests with HTTP 403 `CSRF_UNTRUSTED_ORIGIN`.
+
+### 5.3 HTTP Security Headers
 The backend utilizes `helmet` to inject industry-standard security headers:
 - `Content-Security-Policy` (CSP)
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY` (Clickjacking prevention)
 - `Strict-Transport-Security` (HSTS enabled in production)
 - `Referrer-Policy: strict-origin-when-cross-origin`
-
-### 5.3 Cross-Origin Resource Sharing (CORS)
-CORS is explicitly configured to allow requests only from verified origin URLs (`CLIENT_URL`), preventing rogue domains from issuing cross-origin credentialed requests.
 
 ---
 
@@ -109,11 +124,13 @@ CORS is explicitly configured to allow requests only from verified origin URLs (
 In the interest of rigorous engineering integrity and portfolio transparency, the following design boundaries are documented:
 
 1. **At-Rest Database Encryption for KYC Documents**:
-   - *Current State*: KYC numbers are stored unencrypted in the MySQL `Member` table (protected by database user permissions and network isolation).
-   - *Production Recommendation*: Multi-tenant enterprise deployments should implement AES-256-GCM application-level column encryption for `idDocumentNumber` fields.
+   - *Current State*: KYC numbers are stored unencrypted in the MySQL `members` table (protected by database user permissions and network isolation).
+   - *Production Recommendation*: Multi-tenant enterprise deployments should implement AES-256-GCM application-level column encryption for `id_proof_number` fields.
 2. **In-Memory Rate Limiting**:
    - *Current State*: Rate limiting uses an in-memory sliding window limiter.
    - *Production Recommendation*: Clustered multi-instance deployments require a centralized Redis-backed store (`ioredis`) for unified distributed rate limiting.
 3. **Simulated Payment Gateway**:
    - *Current State*: Rent payments record direct financial transactions (`CASH`, `UPI`, `BANK_TRANSFER`) as logged by managers or residents.
    - *Production Recommendation*: Integration with Razorpay or Stripe webhooks for programmatic cryptographic signature verification (`X-Razorpay-Signature`).
+4. **Complaint Timeline Visibility**:
+   - *Current State*: Updates in `complaint_updates` are visible along the shared timeline to both residents and staff; no private staff-whisper flag currently exists.

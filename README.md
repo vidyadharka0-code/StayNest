@@ -17,11 +17,11 @@
 
 ## 1. Executive Portfolio Highlights
 
-- **3D Interactive Hero Canvas**: High-fidelity Three.js 3D architectural floorplan on `/` with smooth orbital navigation, audio toggle, and dynamic role entry.
+- **Interactive Hero Canvas**: Atmospheric WebGL particle canvas featuring React Bits Pro Vapor Type condensing typography and ASCII Stream particle funnel on `/`.
 - **Ultra-Lean Bundle Architecture**: 100% code-split Three.js bundle (`vendor-three`, 517 kB) isolated to the opening route; core initial entry payload is **95.57 kB** (32.49 kB gzip) — a **92.5% reduction** from monolith baselines.
-- **Zero-Overbooking Concurrency Invariant**: Powered by MySQL 8.0 Stored Virtual Generated Columns (`activeKey = IF(isActive, bedId, NULL)`) and a unique index, preventing duplicate allocations at the database engine level.
-- **Immutable Financial Ledger**: Double-entry financial tracking with atomic payment reversals (`isReversed`), zero hard-deletes on payments, and automatic balance recalculations.
-- **Zero Client-Side Token Exposure**: Complete elimination of `localStorage` / `sessionStorage` tokens; session management is governed strictly by dual HTTP-only, SameSite, Secure cookies.
+- **Zero-Overbooking Concurrency Invariant**: Powered by MySQL 8.0 Stored Virtual Generated Columns (`active_bed_id`, `active_member_id`) and unique indexes, preventing duplicate allocations at the database engine level.
+- **Immutable Financial Ledger**: Double-entry financial tracking with atomic payment reversals (`is_reversed`), zero hard-deletes on payments, and automatic balance recalculations.
+- **Zero Client-Side Token Exposure**: Complete elimination of `localStorage` / `sessionStorage` tokens; session management is governed strictly by a single HTTP-only, SameSite, Secure cookie with database-backed `tokenVersion` invalidation.
 - **Automated Regression Harness**: **1,887 automated checks across 24 test suites** (1,830 integration assertions + 57 Playwright end-to-end browser scenarios) with zero metric drift.
 
 ---
@@ -32,10 +32,10 @@
 | :--- | :--- | :--- |
 | **Frontend Framework** | React 18 + Vite | Functional components, custom hooks, React Router v6, Suspense lazy-loading |
 | **Styling & Design** | Tailwind CSS | Mobile-first responsive layouts, calibrated WCAG 2.2 AA contrast ($\ge 4.5:1$) |
-| **3D Graphics** | Three.js | Procedural 3D floorplan, orbital camera controls, canvas animation loops |
+| **Interactive Graphics** | Three.js | Vapor Type typography, ASCII stream WebGL particle funnel |
 | **Backend Runtime** | Node.js + Express + TypeScript | Modular controller-service architecture, custom middleware pipeline |
 | **ORM & Database** | Prisma + MySQL 8.0 | Stored virtual columns, connection pooling, ACID transaction guarantees |
-| **Session Security** | JWT in HTTP-only Cookies | Short-lived access tokens (15m), long-lived refresh tokens (7d), token versioning |
+| **Session Security** | JWT in HTTP-only Cookie | Single HTTP-only cookie (`staynest_token`), server-side `tokenVersion` invalidation |
 | **Input Validation** | Zod | Runtime schema validation and sanitization on all mutation endpoints |
 | **Testing Harness** | Custom Runner + Playwright | 24 suites, 1,887 checks, isolated `staynest_test` database environment |
 

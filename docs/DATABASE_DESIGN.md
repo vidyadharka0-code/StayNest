@@ -6,18 +6,18 @@ StayNest is an institutional-grade, single-property Paying Guest (PG) Hostel Man
 
 ```mermaid
 erDiagram
-    PROPERTY ||--|{ ROOM : contains
-    PROPERTY ||--|{ EXPENSE : records
-    PROPERTY ||--|{ USER : employs
-    ROOM ||--|{ BED : contains
-    BED ||--o{ BED_ASSIGNMENT : allocates
-    MEMBER ||--|{ BED_ASSIGNMENT : occupies
-    MEMBER ||--o{ RENT_RECORD : invoiced
-    MEMBER ||--o{ PAYMENT : pays
-    MEMBER ||--o{ COMPLAINT : files
-    RENT_RECORD ||--o{ PAYMENT : collects
-    USER ||--o{ COMPLAINT_ACTIVITY : actions
-    USER ||--o{ AUDIT_LOG : tracks
+    PROPERTIES ||--|{ ROOMS : contains
+    PROPERTIES ||--|{ EXPENSES : records
+    PROPERTIES ||--|{ USERS : employs
+    ROOMS ||--|{ BEDS : contains
+    BEDS ||--o{ BED_ASSIGNMENTS : allocates
+    MEMBERS ||--|{ BED_ASSIGNMENTS : occupies
+    MEMBERS ||--o{ RENT_RECORDS : invoiced
+    MEMBERS ||--o{ PAYMENTS : pays
+    MEMBERS ||--o{ COMPLAINTS : files
+    RENT_RECORDS ||--o{ PAYMENTS : collects
+    USERS ||--o{ COMPLAINT_UPDATES : actions
+    USERS ||--o{ AUDIT_LOGS : tracks
 ```
 
 ---
@@ -26,111 +26,125 @@ erDiagram
 
 ### 2.1 Core Relational Entities
 
-1. **`Property`**: The single physical root facility (`StayNest PG`), managing operational metadata, capacity ceilings, and configuration.
-2. **`Room`**: Physical room entities tied to floor numbers, configured sharing capacities (1-seater through 4-seater), room types (AC / Non-AC), and base rental amounts.
-3. **`Bed`**: Individual bookable sleeping spaces (`AVAILABLE`, `OCCUPIED`, `MAINTENANCE`).
-4. **`Member`**: Resident entity capturing identity, KYC documents, guardian details, and resident tenancy status (`ACTIVE`, `INACTIVE`, `NOTICE_PERIOD`).
-5. **`BedAssignment`**: Tenancy contracts linking a `Member` to a `Bed` over a defined temporal range (`startDate`, `endDate`, `checkOutDate`), recording advance security deposit and monthly rent lock.
-6. **`RentRecord`**: Monthly billing ledger items generated per resident period (`billingPeriod` in `YYYY-MM`), computing monthly rent, utility arrears, maintenance fees, total due, balance remaining, and billing status (`PENDING`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`).
-7. **`Payment`**: Financial transaction ledger capturing rent settlements, payment channels (`CASH`, `UPI`, `BANK_TRANSFER`), and immutable reversal tracking (`isReversed`, `reversalReason`, `reversedAt`).
-8. **`Expense`**: Property-level operational expenditures categorized by utility, municipal, maintenance, and administrative cost centers.
-9. **`Complaint` & `ComplaintActivity`**: Resident service ticket ledger supporting timeline comments, status transitions (`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`), and resolution audit logging.
-10. **`Announcement`**: Broadcast communications targeting all residents or floor-isolated cohorts.
-11. **`User` & `RefreshToken`**: Administrative staff and resident identity credentials, bcrypt password hashes, RBAC roles (`OWNER`, `MANAGER`, `MEMBER`), and token version control.
-12. **`AuditLog`**: System-wide administrative action tracking capturing actors, mutated entities, IP addresses, and JSON payload deltas.
+1. **`properties`**: The single physical root facility (`StayNest PG`), managing operational metadata, capacity ceilings, and configuration.
+2. **`floors`**: Physical floor structures partitioned within the property.
+3. **`room_types`**: Capacity definitions (Three-Sharing, Four-Sharing) with standard base rent amounts.
+4. **`rooms`**: Physical room units tied to floors, room types, and air-conditioning configurations (`AC`, `NON_AC`).
+5. **`beds`**: Individual sleeping inventory units (`AVAILABLE`, `OCCUPIED`, `MAINTENANCE`).
+6. **`members`**: Resident entity capturing identity, KYC documents, guardian details, and tenancy status (`ACTIVE`, `INACTIVE`, `NOTICE_PERIOD`).
+7. **`bed_assignments`**: Tenancy contracts linking a `member` to a `bed` over a defined temporal range (`start_date`, `end_date`), recording advance security deposit and agreed monthly rent lock.
+8. **`rent_records`**: Monthly billing ledger items generated per resident period (`billing_period` in `YYYY-MM`), computing monthly rent, utility arrears, maintenance fees, total due, amount paid, and billing status (`PENDING`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`).
+9. **`payments`**: Financial transaction ledger capturing rent settlements, payment channels (`CASH`, `UPI`, `BANK_TRANSFER`), and immutable reversal tracking (`is_reversed`, `reversal_reason`, `reversed_at`, `reversed_by_user_id`).
+10. **`expenses`**: Property-level operational expenditures categorized by utility, municipal, maintenance, and administrative cost centers.
+11. **`complaints` & `complaint_updates`**: Resident service ticket ledger supporting timeline comments, status transitions (`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`), and resolution audit logging.
+12. **`announcements`**: Broadcast communications targeting all residents or floor-isolated cohorts.
+13. **`users`**: Administrative staff and resident identity credentials, bcrypt password hashes, RBAC roles (`OWNER`, `MANAGER`, `MEMBER`), and token version control (`token_version`).
+14. **`notifications`**: Resident alert notifications linked to announcements, rent invoices, and complaints.
 
 ---
 
 ## 3. MySQL 8.0 Schema Specification (DDL)
 
-The production schema is managed via declarative Prisma migrations under [`prisma/schema.prisma`](file:///c:/Users/vidya/Downloads/pg%20management%20system/prisma/schema.prisma).
+The production schema is managed via declarative Prisma migrations under [`prisma/schema.prisma`](file:///c:/Users/vidya/Downloads/pg%20management%20system/prisma/schema.prisma) and [`prisma/migrations/0_init/migration.sql`](file:///c:/Users/vidya/Downloads/pg%20management%20system/prisma/migrations/0_init/migration.sql).
 
 ```sql
 -- Core Room and Bed Inventory
-CREATE TABLE `Room` (
+CREATE TABLE IF NOT EXISTS `rooms` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `roomNumber` VARCHAR(20) NOT NULL UNIQUE,
-  `floor` INT NOT NULL,
-  `capacity` INT NOT NULL,
-  `roomType` ENUM('AC', 'NON_AC') NOT NULL DEFAULT 'NON_AC',
-  `baseRent` DECIMAL(10,2) NOT NULL,
-  `propertyId` INT NOT NULL,
-  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  INDEX `idx_room_floor` (`floor`),
-  FOREIGN KEY (`propertyId`) REFERENCES `Property`(`id`) ON DELETE CASCADE
+  `room_number` VARCHAR(20) NOT NULL UNIQUE,
+  `floor_id` INT NOT NULL,
+  `room_type_id` INT NOT NULL,
+  `room_type` ENUM('AC', 'NON_AC') NOT NULL DEFAULT 'NON_AC',
+  `base_rent` DECIMAL(10,2) NOT NULL,
+  `property_id` INT NOT NULL,
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  INDEX `idx_rooms_floor` (`floor_id`),
+  FOREIGN KEY (`property_id`) REFERENCES `properties`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE `Bed` (
+CREATE TABLE IF NOT EXISTS `beds` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `bedNumber` VARCHAR(20) NOT NULL,
-  `roomId` INT NOT NULL,
+  `bed_number` VARCHAR(20) NOT NULL,
+  `bed_code` VARCHAR(50) NOT NULL UNIQUE,
+  `room_id` INT NOT NULL,
   `status` ENUM('AVAILABLE', 'OCCUPIED', 'MAINTENANCE') NOT NULL DEFAULT 'AVAILABLE',
-  `monthlyRent` DECIMAL(10,2) NOT NULL,
-  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  UNIQUE INDEX `uq_room_bed` (`roomId`, `bedNumber`),
-  INDEX `idx_bed_status` (`status`),
-  FOREIGN KEY (`roomId`) REFERENCES `Room`(`id`) ON DELETE CASCADE
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `uq_room_bed` (`room_id`, `bed_number`),
+  INDEX `idx_beds_status` (`status`),
+  FOREIGN KEY (`room_id`) REFERENCES `rooms`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Resident Tenancy & Bed Allocation
-CREATE TABLE `BedAssignment` (
+-- Resident Tenancy & Bed Allocation (With Stored Generated Columns)
+CREATE TABLE IF NOT EXISTS `bed_assignments` (
   `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `bedId` INT NOT NULL,
-  `memberId` INT NOT NULL,
-  `startDate` DATETIME(3) NOT NULL,
-  `endDate` DATETIME(3) NULL,
-  `checkOutDate` DATETIME(3) NULL,
-  `monthlyRent` DECIMAL(10,2) NOT NULL,
-  `depositAmount` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-  `isActive` BOOLEAN NOT NULL DEFAULT TRUE,
-  `activeKey` INT GENERATED ALWAYS AS (IF(`isActive`, `bedId`, NULL)) STORED,
-  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-  `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-  UNIQUE INDEX `uq_active_bed_assignment` (`activeKey`),
-  INDEX `idx_assignment_member` (`memberId`),
-  INDEX `idx_assignment_dates` (`startDate`, `endDate`),
-  FOREIGN KEY (`bedId`) REFERENCES `Bed`(`id`) ON DELETE RESTRICT,
-  FOREIGN KEY (`memberId`) REFERENCES `Member`(`id`) ON DELETE RESTRICT
+  `bed_id` INT NOT NULL,
+  `member_id` INT NOT NULL,
+  `start_date` DATE NOT NULL,
+  `end_date` DATE NULL,
+  `agreed_monthly_rent` DECIMAL(10,2) NOT NULL,
+  `security_deposit` DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  `rent_due_day` INT NOT NULL DEFAULT 5,
+  `status` ENUM('ACTIVE', 'TERMINATED') NOT NULL DEFAULT 'ACTIVE',
+  `notes` TEXT NULL,
+  `active_bed_id` INT GENERATED ALWAYS AS (IF(`status` = 'ACTIVE', `bed_id`, NULL)) STORED,
+  `active_member_id` INT GENERATED ALWAYS AS (IF(`status` = 'ACTIVE', `member_id`, NULL)) STORED,
+  `created_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updated_at` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  UNIQUE INDEX `uq_active_bed` (`active_bed_id`),
+  UNIQUE INDEX `uq_active_member` (`active_member_id`),
+  INDEX `idx_assignment_bed` (`bed_id`),
+  INDEX `idx_assignment_member` (`member_id`),
+  INDEX `idx_assignment_status` (`status`),
+  FOREIGN KEY (`bed_id`) REFERENCES `beds`(`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`member_id`) REFERENCES `members`(`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 ```
 
 ---
 
-## 4. Virtual Generated Columns & Active Tenancy Invariants
+## 4. Stored Generated Columns & Concurrency Safety
 
-### 4.1 The Overbooking Prevention Problem
-In hostel management systems, historical bed occupancy records must be preserved for accounting and compliance. However, standard SQL unique constraints on `bedId` prevent assigning a bed to a new resident after an earlier resident departs. Conversely, leaving `bedId` unconstrained risks double-booking a single bed during concurrent web requests.
+### 4.1 The Dual Overbooking & Multi-Assignment Prevention Problem
+In hostel property management:
+1. A physical bed must never be assigned to more than one active resident simultaneously.
+2. A single resident must never hold more than one active bed assignment at any time.
+3. Historical tenancy records must never be deleted when a resident moves out or reassigns beds.
 
-### 4.2 The MySQL 8.0 Stored Generated Column Solution
-StayNest resolves this via a stored virtual generated column and unique index:
+Standard unique constraints on `bed_id` or `member_id` would permanently block historical re-assignments. Conversely, omitting database-level unique constraints leaves the system vulnerable to race conditions under concurrent API requests.
+
+### 4.2 The MySQL 8.0 Stored Virtual Generated Column Solution
+StayNest resolves this via **two stored generated columns** on the `bed_assignments` table:
 ```sql
-`activeKey` INT GENERATED ALWAYS AS (IF(`isActive`, `bedId`, NULL)) STORED,
-UNIQUE INDEX `uq_active_bed_assignment` (`activeKey`)
+`active_bed_id` INT GENERATED ALWAYS AS (IF(`status` = 'ACTIVE', `bed_id`, NULL)) STORED,
+`active_member_id` INT GENERATED ALWAYS AS (IF(`status` = 'ACTIVE', `member_id`, NULL)) STORED,
+
+UNIQUE INDEX `uq_active_bed` (`active_bed_id`),
+UNIQUE INDEX `uq_active_member` (`active_member_id`)
 ```
 
-- When an assignment is active (`isActive = true`), `activeKey` equals the bed's integer `bedId`.
-- MySQL allows infinite `NULL` values in a unique index, but only **one** non-null value per distinct `bedId`.
-- If an administrator attempts to create a second active assignment on the same bed, MySQL immediately rejects the transaction at the database engine level with `ER_DUP_ENTRY` (Error 1062), completely preventing race conditions regardless of application-tier concurrency.
-- When a resident checks out, `isActive` is set to `false`, causing `activeKey` to transition to `NULL`, immediately unblocking the bed for future bookings while preserving 100% of the historical tenancy record.
+- When an assignment is active (`status = 'ACTIVE'`), `active_bed_id` evaluates to `bed_id` and `active_member_id` evaluates to `member_id`.
+- MySQL allows multiple `NULL` values in a unique index, but only **one** non-null value per integer key.
+- If concurrent requests attempt to assign the same bed or the same resident, MySQL immediately rejects the second transaction with `ER_DUP_ENTRY` (Error 1062 / Prisma `P2002`).
+- When a resident vacates or moves to another room, `status` updates to `'TERMINATED'`, causing `active_bed_id` and `active_member_id` to evaluate to `NULL`. This immediately releases both the bed and member for future assignments while preserving 100% of historical audit data.
 
 ---
 
 ## 5. Financial Immutability & Reversal Auditing
 
 ### 5.1 Ledger Immutability
-In adherence to Double-Entry and Financial Ledger Standards:
-- **No Hard Deletes**: The `Payment` and `RentRecord` tables do not permit `DELETE` operations during standard operational execution.
-- **Reversals Instead of Deletions**: If a payment is recorded incorrectly (e.g., bounced UPI transaction, erroneous duplicate entry), the payment is reversed via a dedicated `isReversed` ledger state:
+In adherence to double-entry and financial ledger standards:
+- **No Hard Deletes**: The `payments` and `rent_records` tables do not permit `DELETE` operations during operational workflows.
+- **Reversals Instead of Deletions**: Erroneous payments are marked with immutable reversal metadata:
   ```sql
-  ALTER TABLE `Payment`
-    ADD COLUMN `isReversed` BOOLEAN NOT NULL DEFAULT FALSE,
-    ADD COLUMN `reversalReason` VARCHAR(255) NULL,
-    ADD COLUMN `reversedAt` DATETIME(3) NULL,
-    ADD COLUMN `reversedByUserId` INT NULL;
+  ALTER TABLE `payments`
+    ADD COLUMN `is_reversed` BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN `reversal_reason` VARCHAR(255) NULL,
+    ADD COLUMN `reversed_at` DATETIME(3) NULL,
+    ADD COLUMN `reversed_by_user_id` INT NULL;
   ```
-- **Balance Recalculation**: Reversing a payment recalculates the associated `RentRecord.balance` and updates `status` (`PARTIALLY_PAID` or `PENDING`) within an atomic Prisma database transaction (`prisma.$transaction`), preserving audit integrity.
+- **Atomic Balance Recalculation**: Reversing a payment recalculates the associated `rent_records.amount_paid` and dynamically transitions status (`PARTIALLY_PAID`, `PENDING`, or `OVERDUE`) within an atomic Prisma transaction wrapped in a MySQL pessimistic row lock (`FOR UPDATE`).
 
 ---
 
@@ -138,22 +152,22 @@ In adherence to Double-Entry and Financial Ledger Standards:
 
 | Table | Index Columns | Purpose | Type |
 | :--- | :--- | :--- | :--- |
-| `BedAssignment` | `(activeKey)` | Enforces zero-overbooking invariant | UNIQUE (Stored Generated) |
-| `Bed` | `(roomId, bedNumber)` | Prevents duplicate bed numbers per room | UNIQUE B-Tree |
-| `Member` | `(email)` | Uniqueness for member portal login | UNIQUE B-Tree |
-| `Member` | `(phone)` | Rapid lookup and tenant identification | INDEX B-Tree |
-| `RentRecord` | `(memberId, billingPeriod)` | Enforces single bill per resident/month | UNIQUE B-Tree |
-| `RentRecord` | `(status, dueDate)` | Accelerates overdue billing notifications | Composite INDEX |
-| `Payment` | `(paymentDate)` | Speeds up financial revenue aggregation | INDEX B-Tree |
-| `AuditLog` | `(createdAt, userId)` | Powers administrative security log queries | Composite INDEX |
+| `bed_assignments` | `(active_bed_id)` | Enforces zero bed overbooking | UNIQUE (Stored Generated) |
+| `bed_assignments` | `(active_member_id)` | Enforces zero multiple member assignments | UNIQUE (Stored Generated) |
+| `beds` | `(room_id, bed_number)` | Prevents duplicate bed numbers within a room | UNIQUE B-Tree |
+| `members` | `(phone)` | Primary resident lookup & login resolution | UNIQUE B-Tree |
+| `rent_records` | `(member_id, billing_period)` | Enforces single bill per resident per month | UNIQUE Composite |
+| `rent_records` | `(status, due_date)` | Accelerates overdue billing notifications | Composite INDEX |
+| `payments` | `(payment_date)` | Speeds up financial revenue aggregation | INDEX B-Tree |
+| `complaints` | `(status, created_at)` | Accelerates SLA ticket filtering | Composite INDEX |
 
 ---
 
 ## 7. Database Migration & Environment Segregation
 
-StayNest maintains rigorous separation between development, testing, and production databases:
-1. **`staynest`**: Primary runtime schema seeded with 1 property, 4 floors, 36 rooms, and 128 physical beds in pristine `AVAILABLE` state (zero mock residents).
+StayNest maintains rigorous separation between development and automated testing databases:
+1. **`staynest`**: Primary runtime development schema seeded with 1 property, 4 floors, 36 rooms, and 128 physical beds in pristine `AVAILABLE` state (zero mock residents).
 2. **`staynest_test`**: Completely isolated automated test database used by the 24 regression test suites.
 3. **Automated Verification**:
    - `npm run db:verify`: Validates `staynest` structural integrity and bed counts.
-   - `npm run test:db:verify`: Validates `staynest_test` baseline isolation.
+   - `npm run test:db:verify`: Validates `staynest_test` baseline isolation post-test.
