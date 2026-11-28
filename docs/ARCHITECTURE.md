@@ -15,9 +15,9 @@ StayNest is architected as a clean, decoupled, high-performance client-server ap
 ```mermaid
 flowchart TD
     subgraph Client["Client Tier (React 18 + Vite)"]
-        UI_PUBLIC["Public Landing & Login\n(/, /login)"]
-        UI_OWNER["Owner Portal\n(/floors, /members, /rent, /payments, /complaints)"]
-        UI_RESIDENT["Resident Portal\n(/member/dashboard, /member/rent, /member/complaints)"]
+        UI_PUBLIC["Public Landing & Dedicated Logins\n(/, /login, /member/login)"]
+        UI_OWNER["Owner Operations Portal\n(/, /floors, /members, /rent, /payments, /complaints)"]
+        UI_RESIDENT["Resident Self-Service Portal\n(/member/dashboard, /member/accommodation, /member/rent, /member/payments, /member/complaints)"]
         UI_STORE["Auth & Notification Context\n(Tokenless HTTP-Only Cookies)"]
     end
 
@@ -66,6 +66,10 @@ flowchart TD
 ### 2.1 Presentation Tier (Frontend)
 - **Framework:** React 18 with Vite 6 build system.
 - **Routing:** React Router v6 with declarative `AppRoutes`, route guards (`ProtectedRoute`, `PublicRoute`), and dynamic `React.lazy()` chunking.
+- **Dual-Entry Authentication Architecture:** Separate, purpose-built login gateways for Owners (`/login`) and Residents (`/member/login`). Protected routes enforce role isolation: unauthenticated `/member/*` traffic redirects to `/member/login`, unauthenticated property traffic redirects to `/login`, and cross-role attempts receive explicit guidance or automatic redirection.
+- **Operational Owner Dashboard:** A comprehensive property command center that eliminates obsolete development-stage readiness badges, replacing them with 8 live KPI cards (Floors, Rooms, Total Beds, Occupied, Available, Occupancy %, Collections, Outstanding Rent), visual occupancy progress, room-sharing distribution, billing reconciliation, recent payments ledger, and maintenance triage.
+- **Member Self-Service Portal:** An 8-subview responsive portal (`/member/dashboard`, `/member/accommodation`, `/member/rent`, `/member/payments`, `/member/complaints`, `/member/announcements`, `/member/notifications`, `/member/profile`) scoped strictly to `req.user.id` to prevent IDOR vulnerabilities.
+- **Role-Separated Complaint Lifecycle:** Maintenance complaints are exclusively submitted by residents via the self-service portal (`/member/complaints`). The Owner Complaints interface (`/complaints`) acts solely as an investigation and resolution desk without complaint registration buttons.
 - **Styling & Design Tokens:** Tailwind CSS 3.4 with custom typography, high-contrast focus rings (`focus-visible:ring-2 focus-visible:ring-sky-500`), and `@media (prefers-reduced-motion: reduce)` safety.
 - **3D Isometric Bed Matrix:** Reusable SVG vector component (`IsometricBed.tsx`) providing isometric geometry, soft ambient ground shadows, and status-driven colors (Emerald Available / Rose Occupied).
 - **Opening Page Identity:** Three.js-powered ASCII particle stream canvas with Vapor Type animated lettering appearing right-to-left.

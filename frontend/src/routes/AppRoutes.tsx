@@ -4,6 +4,7 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
 import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
+import { MemberLoginPage } from '../pages/member/MemberLoginPage';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { DashboardPlaceholderPage } from '../pages/DashboardPlaceholderPage';
@@ -77,12 +78,22 @@ export const AppRoutes: React.FC = () => {
       }
     >
       <Routes>
-      {/* Public Route: Login */}
+      {/* Public Route: Owner Login */}
       <Route
         path="/login"
         element={
           <PublicRoute>
             <LoginPage />
+          </PublicRoute>
+        }
+      />
+
+      {/* Public Route: Resident Member Login */}
+      <Route
+        path="/member/login"
+        element={
+          <PublicRoute>
+            <MemberLoginPage />
           </PublicRoute>
         }
       />

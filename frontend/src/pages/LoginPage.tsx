@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { Eye, EyeOff, Lock, Mail, AlertCircle, Building, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, AlertCircle, Building, ShieldCheck, ArrowRight } from "lucide-react";
 
 export const LoginPage: React.FC = () => {
   const { login } = useAuth();
@@ -14,7 +14,7 @@ export const LoginPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Return to originally requested path or default to dashboard
+  // Return to originally requested path or default to owner dashboard
   const destination = (location.state as any)?.from?.pathname || "/";
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -23,7 +23,7 @@ export const LoginPage: React.FC = () => {
 
     // Client-side quick validation
     if (!email.trim()) {
-      setErrorMessage("Please enter your registered email address.");
+      setErrorMessage("Please enter your registered owner email address.");
       return;
     }
     if (!password) {
@@ -34,11 +34,18 @@ export const LoginPage: React.FC = () => {
     try {
       setIsSubmitting(true);
       const loggedUser = await login({ email: email.trim(), password });
+
+      // If resident logs in here, redirect them safely to resident dashboard
+      if (loggedUser?.role === "MEMBER") {
+        navigate("/member/dashboard", { replace: true });
+        return;
+      }
+
+      const isMemberDestination =
+        destination === "/member" || destination.startsWith("/member/");
       const targetDestination =
-        destination && destination !== "/"
+        destination && destination !== "/" && !isMemberDestination
           ? destination
-          : loggedUser?.role === "MEMBER"
-          ? "/member/dashboard"
           : "/";
       navigate(targetDestination, { replace: true });
     } catch (err: any) {
@@ -67,8 +74,11 @@ export const LoginPage: React.FC = () => {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
         <div className="bg-white py-8 px-6 sm:px-10 shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-200/80">
           <div className="mb-6">
-            <h2 className="text-2xl font-bold text-slate-900">Welcome Back</h2>
-            <p className="text-sm text-slate-500 mt-1">Sign in to manage your property.</p>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-100 mb-2">
+              Property Administration
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900">Owner Login</h2>
+            <p className="text-sm text-slate-500 mt-1">Sign in to manage your property and residents.</p>
           </div>
 
           {/* Error Banner */}
@@ -85,7 +95,7 @@ export const LoginPage: React.FC = () => {
           <form className="space-y-5" onSubmit={handleSubmit} noValidate>
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label htmlFor="owner-email" className="block text-sm font-semibold text-slate-700 mb-1.5">
                 Owner Email Address
               </label>
               <div className="relative rounded-lg shadow-xs">
@@ -93,7 +103,7 @@ export const LoginPage: React.FC = () => {
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
-                  id="email"
+                  id="owner-email"
                   name="email"
                   type="email"
                   autoComplete="email"
@@ -101,17 +111,15 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="owner@staynest.com"
-                  className="block w-full pl-10 pr-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-colors"
+                  disabled={isSubmitting}
+                  className="block w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
                 />
               </div>
             </div>
 
             {/* Password Field */}
             <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-semibold text-slate-700 mb-1.5"
-              >
+              <label htmlFor="owner-password" className="block text-sm font-semibold text-slate-700 mb-1.5">
                 Password
               </label>
               <div className="relative rounded-lg shadow-xs">
@@ -119,7 +127,7 @@ export const LoginPage: React.FC = () => {
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
-                  id="password"
+                  id="owner-password"
                   name="password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
@@ -127,12 +135,13 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="block w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition-colors"
+                  disabled={isSubmitting}
+                  className="block w-full pl-10 pr-10 py-2.5 border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -141,35 +150,45 @@ export const LoginPage: React.FC = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-2">
+            <div>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-sky-500 disabled:opacity-50 transition-colors"
               >
                 {isSubmitting ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Signing in...</span>
-                  </div>
+                  <span className="inline-flex items-center gap-2">
+                    <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                    Authenticating...
+                  </span>
                 ) : (
-                  <span>Sign In as Owner</span>
+                  "Sign In as Owner"
                 )}
               </button>
             </div>
           </form>
 
-          {/* Security & Access Notice */}
-          <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-2 text-xs text-slate-500">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>End-to-End Encrypted Session · HTTP-Only Cookies</span>
+          {/* Link to Member Login */}
+          <div className="mt-6 pt-6 border-t border-slate-200 text-center">
+            <p className="text-xs text-slate-500">
+              Are you a PG resident?{" "}
+              <Link
+                to="/member/login"
+                className="font-semibold text-sky-600 hover:text-sky-700 transition-colors inline-flex items-center gap-1"
+              >
+                Resident Login <ArrowRight className="w-3 h-3" />
+              </Link>
+            </p>
           </div>
         </div>
 
-        {/* Footer info */}
-        <p className="mt-6 text-center text-xs text-slate-400">
-          StayNest Property Operations · Bengaluru Main Branch · Confidential System
-        </p>
+        {/* Security Notice */}
+        <div className="mt-6 text-center">
+          <p className="text-xs text-slate-500 flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Secure 256-bit encrypted HTTP-only session</span>
+          </p>
+        </div>
       </div>
     </div>
   );

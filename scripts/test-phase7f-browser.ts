@@ -317,22 +317,19 @@ async function runBrowserAudit() {
     scenarioResults["Scenario F (Controlled Status Update & Timeline Progression)"] = "PASSED";
 
     // -------------------------------------------------------------------------
-    // SCENARIO G: Register Complaint Dialog Flow
+    // SCENARIO G: Verify Complaint Registration is Member-Only (Absent from Owner UI)
     // -------------------------------------------------------------------------
-    console.log("\n[Scenario G] Register Complaint Dialog Flow");
+    console.log("\n[Scenario G] Verify Complaint Registration is Member-Only (Absent from Owner UI)");
     logStep("Navigating back to /complaints...");
     await page.goto(`${BASE_URL}/complaints`, { waitUntil: "networkidle" });
 
-    logStep("Clicking 'Register Complaint' button...");
+    logStep("Verifying 'Register Complaint' button is absent from Owner interface...");
     const registerBtn = page.locator('button:has-text("Register Complaint")');
-    await registerBtn.click();
-
-    await page.waitForSelector('h3:has-text("Register New Complaint")', { timeout: 5000 });
-    logPass("Register Complaint dialog opened");
-
-    const cancelBtn = page.locator('button:has-text("Cancel")');
-    await cancelBtn.click();
-    logPass("Dialog can be safely dismissed without side effects");
+    const registerBtnCount = await registerBtn.count();
+    if (registerBtnCount > 0) {
+      throw new Error("Register Complaint button must not exist in Owner UI (member-driven workflow)");
+    }
+    logPass("Verified 'Register Complaint' button is absent from Owner UI (members submit via Member Portal)");
 
     scenarioResults["Scenario G (Register Complaint Dialog Flow)"] = "PASSED";
 

@@ -8,7 +8,7 @@ interface PublicRouteProps {
 }
 
 export const PublicRoute: React.FC<PublicRouteProps> = ({ children }) => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -19,10 +19,16 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({ children }) => {
     );
   }
 
-  if (isAuthenticated) {
-    // Return to originally requested path or default to dashboard
-    const fromPath = (location.state as any)?.from?.pathname || "/";
-    return <Navigate to={fromPath} replace />;
+  if (isAuthenticated && user) {
+    const fromPath = (location.state as any)?.from?.pathname;
+    if (fromPath && fromPath !== "/login" && fromPath !== "/member/login") {
+      return <Navigate to={fromPath} replace />;
+    }
+
+    if (user.role === "MEMBER") {
+      return <Navigate to="/member/dashboard" replace />;
+    }
+    return <Navigate to="/" replace />;
   }
 
   return children ? <>{children}</> : <Outlet />;

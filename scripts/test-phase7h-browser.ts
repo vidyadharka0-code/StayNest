@@ -33,6 +33,7 @@ import {
   RentStatus,
   ComplaintCategory,
   ComplaintStatus,
+  BedStatus,
 } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -244,8 +245,8 @@ async function runBrowserAudit() {
     console.log("\n[Scenario A] Route Protection & Member Login");
     logStep("Attempting unauthenticated access to /member/dashboard...");
     await page.goto(`${BASE_URL}/member/dashboard`);
-    await page.waitForURL(`${BASE_URL}/login`);
-    logPass("Unauthenticated user redirected to /login");
+    await page.waitForURL(`${BASE_URL}/member/login`);
+    logPass("Unauthenticated user redirected to /member/login");
 
     logStep("Submitting member login credentials...");
     await page.fill('input[type="email"], input[name="email"]', "rohit.verma@test.local");
@@ -448,6 +449,35 @@ async function runBrowserAudit() {
     console.error("Browser test error:", err);
     throw err;
   } finally {
+    try {
+      await prisma.complaintUpdate.deleteMany({
+        where: { complaint: { member: { email: "rohit.verma@test.local" } } },
+      });
+      await prisma.complaint.deleteMany({
+        where: { member: { email: "rohit.verma@test.local" } },
+      });
+      await prisma.payment.deleteMany({
+        where: { member: { email: "rohit.verma@test.local" } },
+      });
+      await prisma.rentRecord.deleteMany({
+        where: { member: { email: "rohit.verma@test.local" } },
+      });
+      await prisma.bedAssignment.deleteMany({
+        where: { member: { email: "rohit.verma@test.local" } },
+      });
+      await prisma.member.deleteMany({
+        where: { email: "rohit.verma@test.local" },
+      });
+      await prisma.user.deleteMany({
+        where: { email: "rohit.verma@test.local" },
+      });
+      await prisma.bed.updateMany({
+        where: { status: BedStatus.OCCUPIED, assignments: { none: { status: AssignmentStatus.ACTIVE } } },
+        data: { status: BedStatus.AVAILABLE },
+      });
+    } catch {
+      // ignore finally cleanup error
+    }
     if (browser) await browser.close();
     if (server) server.close();
     await prisma.$disconnect();

@@ -22,7 +22,10 @@
 - **Zero-Overbooking Concurrency Invariant**: Powered by MySQL 8.0 Stored Virtual Generated Columns (`active_bed_id`, `active_member_id`) and unique indexes, preventing duplicate allocations at the database engine level.
 - **Immutable Financial Ledger**: Double-entry financial tracking with atomic payment reversals (`is_reversed`), zero hard-deletes on payments, and automatic balance recalculations.
 - **Zero Client-Side Token Exposure**: Complete elimination of `localStorage` / `sessionStorage` tokens; session management is governed strictly by a single HTTP-only, SameSite, Secure cookie with database-backed `tokenVersion` invalidation.
-- **Automated Regression Harness**: **1,887 automated checks across 24 test suites** (1,830 integration assertions + 57 Playwright end-to-end browser scenarios) with zero metric drift.
+- **Operational Owner Dashboard**: Complete removal of development readiness metrics, replaced with an institutional property-management operations center featuring 8 live KPI cards, visual occupancy progress bar, room type breakdown, monthly financial reconciliation, recent payments ledger, and maintenance triage.
+- **Dedicated Resident Portal & Dual Authentication**: Distinct Owner Login (`/login`) and Member Login (`/member/login`) with role rejection guards, paired with an 8-module self-service Resident Portal (Dashboard, Accommodation, Rent Ledger, Payments & Thermal Receipts, Complaints Submission & Timeline, Announcements, Notifications, and Profile with masked KYC).
+- **Member-Driven Maintenance Workflow**: Maintenance tickets are exclusively registered by residents via the self-service portal, while the Owner interface serves as an investigation and resolution desk.
+- **Automated Regression Harness**: **1,894 automated checks across 24 test suites** (1,837 integration assertions + 57 Playwright end-to-end browser scenarios) with zero metric drift.
 
 ---
 
@@ -37,7 +40,7 @@
 | **ORM & Database** | Prisma + MySQL 8.0 | Stored virtual columns, connection pooling, ACID transaction guarantees |
 | **Session Security** | JWT in HTTP-only Cookie | Single HTTP-only cookie (`staynest_token`), server-side `tokenVersion` invalidation |
 | **Input Validation** | Zod | Runtime schema validation and sanitization on all mutation endpoints |
-| **Testing Harness** | Custom Runner + Playwright | 24 suites, 1,887 checks, isolated `staynest_test` database environment |
+| **Testing Harness** | Custom Runner + Playwright | 24 suites, 1,894 checks, isolated `staynest_test` database environment |
 
 ---
 
@@ -93,18 +96,23 @@ flowchart TD
 ## 4. Key Platform Features
 
 ### Property Administration (`OWNER` & `MANAGER`)
+- **Operational Owner Dashboard**: Centralized command center presenting 8 live property KPI metrics (Floors, Rooms, Total Beds, Occupied, Available, Occupancy Rate %, Monthly Collections, Outstanding Rent), visual occupancy progress, room-sharing distribution, and financial summaries.
 - **Real-Time Property Matrix**: Visual inventory tracking across 4 floors, 36 rooms, and 128 beds with real-time status badges (`AVAILABLE`, `OCCUPIED`, `MAINTENANCE`).
 - **Resident KYC Lifecycle**: Comprehensive onboarding with identity document collection, guardian contacts, and strict automated identity masking (`XXXX-XXXX-1234`).
 - **Rent Roll & Payment Ledger**: Automated monthly rent generation, partial payment tracking, late fee calculation, printable thermal receipts, and audited payment reversals.
 - **Property Expenses**: Operational expense categorization (Electricity, Water, WiFi, Cook, Maintenance) with month-over-month P&L aggregation.
-- **Complaint SLA Resolution**: Ticket escalation workflow with priority levels (`LOW`, `MEDIUM`, `HIGH`, `EMERGENCY`) and multi-party timeline comments.
+- **Complaint Resolution Desk**: Investigation, SLA tracking, and status resolution for tickets submitted by residents, featuring category breakdowns and chronological timeline progression.
 - **Floor-Targeted Announcements**: Broadcast notices distributed to all residents or specific floors.
 
-### Resident Portal (`MEMBER`)
-- **Resident Dashboard**: Personalized occupancy overview displaying room number, bed number, monthly rent rate, and security deposit held.
-- **Bills & Payment Receipts**: Direct access to monthly invoices, payment history, and instant receipt downloads.
-- **Maintenance Ticketing**: Quick complaint submission with category selection, description, and status tracking.
+### Resident Self-Service Portal (`MEMBER`)
+- **Dedicated Resident Authentication**: Dedicated login portal at `/member/login` with resident styling, credential validation, and administrative role rejection.
+- **Resident Dashboard**: Personalized occupancy overview displaying room number, bed number, monthly rent rate, security deposit held, and quick actions.
+- **My Accommodation**: Room and bed details, sharing configuration, check-in date, and room inventory.
+- **My Rent & Bills**: Direct access to monthly rent invoices, billing periods, due dates, breakdown of base rent and adjustments.
+- **Payments & Receipts**: Verified payment history with instant printable thermal receipt view.
+- **Maintenance Ticketing**: Exclusive resident-driven complaint submission with category selection, urgency level, description, and status timeline inspection.
 - **Notice Board**: Centralized view of property rules, maintenance announcements, and facility schedules.
+- **Profile & Masked KYC**: View personal profile, emergency contacts, and masked identification documents adhering to privacy standards.
 
 ---
 
@@ -115,7 +123,7 @@ For deep-dive engineering specifications, consult the comprehensive documentatio
 - 📐 [**System Architecture & Flow Diagrams**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/ARCHITECTURE.md): Full component topology, request lifecycles, and sequence diagrams.
 - 🗄️ [**Database Design & Schema Specification**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DATABASE_DESIGN.md): MySQL DDL, virtual generated columns, indexing strategy, and ERDs.
 - 🔒 [**Application Security & Threat Model**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/SECURITY.md): JWT cookie flows, RBAC matrix, KYC redaction, and attack surface mitigations.
-- 🧪 [**Testing & Quality Assurance Guide**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/TESTING.md): Breakdown of the 24 suites, 1,887 checks, and test runner architecture.
+- 🧪 [**Testing & Quality Assurance Guide**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/TESTING.md): Breakdown of the 24 suites, 1,894 checks, and test runner architecture.
 - ⚠️ [**Known Technical Limitations**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/KNOWN_LIMITATIONS.md): Transparent disclosures regarding single-property scope and simulated payment gateways.
 - 🎬 [**10-15 Min Recruiter Demonstration Script**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DEMO_GUIDE.md): Step-by-step walkthrough for live technical evaluations.
 
@@ -178,7 +186,7 @@ npm run dev
 ## 7. Testing & Verification
 
 ```bash
-# Run the complete 24-suite regression reconciliation harness (1,887 checks)
+# Run the complete 24-suite regression reconciliation harness (1,894 checks)
 npm run test:reconcile
 
 # Verify production and test databases remain 100% clean

@@ -12,7 +12,7 @@ Welcome to the **StayNest PG Management System** demonstration walkthrough. This
 - Zero-overbooking MySQL 8.0 stored virtual generated columns (`active_bed_id`, `active_member_id`)
 - Immutable financial ledger with atomic payment reversals and pessimistic row locking
 - Zero client-side token exposure (Single secure HTTP-only cookie with `tokenVersion` invalidation)
-- 24 regression suites with 1,887 passing verifications
+- 24 regression suites with 1,894 passing verifications
 
 ---
 
@@ -39,11 +39,11 @@ npm run dev
 
 ## 3. Demo Persona Credentials
 
-| Persona | Role | Email | Password | Primary Objective |
-| :--- | :--- | :--- | :--- | :--- |
-| **Priya Sharma** | `OWNER` | `owner@staynest.com` | `Owner@123` | Property administration, bed allocation, financial ledger, audit logs |
-| **Rajesh Kumar** | `MANAGER` | `manager@staynest.com` | `Manager@123` | Day-to-day operations, maintenance complaints, notices |
-| **Demo Resident** | `MEMBER` | *Created dynamically during demo* | *Set during onboarding* | Personal bills, payments, maintenance tickets, announcements |
+| Persona | Role | Dedicated Login URL | Email | Password | Primary Objective |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Priya Sharma** | `OWNER` | `http://localhost:5173/login` | `owner@staynest.com` | `Owner@123` | Property administration, bed allocation, financial ledger, complaints resolution desk |
+| **Rajesh Kumar** | `MANAGER` | `http://localhost:5173/login` | `manager@staynest.com` | `Manager@123` | Day-to-day operations, room inspection, payment receipting |
+| **Demo Resident** | `MEMBER` | `http://localhost:5173/member/login` | *Created dynamically during demo* | *Set during onboarding* | Self-service bills, payment ledger, ticket submission, announcements |
 
 ---
 
@@ -64,14 +64,18 @@ npm run dev
 ---
 
 ### Phase 2: Administrative Authentication & Dashboard (2 Minutes)
-1. Sign in as `owner@staynest.com` / `Owner@123`.
+1. Sign in as `owner@staynest.com` / `Owner@123` via the dedicated Owner Login portal (`/login`).
+   *(Note: attempting to sign in with a resident account here safely redirects to the resident portal).*
 2. **Inspect Session Security**:
    - Open Chrome DevTools $\rightarrow$ Application $\rightarrow$ Local Storage. Note that it is **completely empty**!
    - Navigate to Application $\rightarrow$ Cookies. Note `staynest_token` is stored with `HttpOnly`, `SameSite=Lax`.
-3. **Observe Owner Dashboard**:
-   - Live KPI cards: Total Beds (128), Available Beds (128), Occupied (0), Maintenance (0).
-   - Quick action bar: Allocate Bed, Record Payment, Post Notice, Log Expense.
-   - Real-time occupancy breakdown by floor (Floors 1 through 4).
+3. **Observe Redesigned Owner Operations Dashboard**:
+   - **8 Live KPI Cards**: Total Floors (4), Total Rooms (36), Total Beds (128), Occupied Beds, Available Beds, Occupancy Rate %, Monthly Collections, and Outstanding Balance.
+   - **Visual Occupancy Bar & Room Type Distribution**: Visual progress bar tracking occupancy along with breakdown by room sharing (4-Sharing vs 3-Sharing rooms and beds).
+   - **Monthly Financial Overview**: Clean billing status badge (`ACTIVE_BILLING`), total billed, collected, and outstanding amounts.
+   - **Recent Payments Ledger**: Compact table of recent transactions with resident name, method, timestamp, and status badge.
+   - **Complaints & Maintenance Overview**: Status distribution (Open, In Progress, Resolved, Urgent) and list of recent maintenance tickets.
+   - **Operational Quick Actions**: Direct shortcuts to Floors, Member Onboarding, Rent Roll, Payments Ledger, and Complaints Resolution Desk.
 
 ---
 
@@ -112,14 +116,20 @@ npm run dev
 
 ---
 
-### Phase 6: Resident Dashboard Experience (2 Minutes)
+### Phase 6: Resident Self-Service Experience & Ticket Flow (3 Minutes)
 1. Log out from the Owner account.
-2. Log in as the resident: `aarav.mehta@example.com`.
-3. **Observe Resident Portal**:
-   - Resident is locked to their personal tenancy (Bed 201-A, Floor 2).
-   - Personal payment history and outstanding balance.
-   - File a maintenance complaint: *"Ceiling fan speed regulator noisy in Room 201"* with Priority: `MEDIUM`.
-   - View property broadcast notice: *"Water tank maintenance scheduled for Sunday"*.
+2. Navigate to the dedicated Member Login portal: `http://localhost:5173/member/login`.
+   *(Note: attempting to enter owner credentials here rejects the login with clear guidance to use the Owner Portal).*
+3. Sign in as the resident: `aarav.mehta@example.com`.
+4. **Observe 8-Module Resident Self-Service Portal**:
+   - **Resident Dashboard**: Personalized occupancy card (Bed 201-A, Room 201, ₹9,500/mo), rent status badge, deposit summary, and quick action shortcuts.
+   - **My Accommodation**: Room configuration, room-sharing inventory, and check-in timeline.
+   - **My Rent & Bills**: Transparent monthly breakdown of base rent, utility fees, penalties, and payment status.
+   - **My Payments**: Complete payment history with instant thermal receipt view.
+   - **Member-Driven Maintenance Submission**: Click **"Raise New Ticket"** $\rightarrow$ Category: `Electrical`, Priority: `MEDIUM`, Description: *"Ceiling fan speed regulator noisy in Room 201"*. Submit ticket and observe immediate audit entry on ticket timeline.
+   - **Announcements & Notifications**: View community broadcasts and personal notifications.
+   - **Profile & Masked KYC**: Shoulder-surfing safe view showing masked Aadhaar (`XXXXXXXX9900`) and emergency contact info.
+5. **Cross-Role Verification**: Log back into the Owner account (`/login`), navigate to `/complaints`, and observe the new maintenance ticket. Demonstrate that the Owner interface has no "Register Complaint" button (submission is strictly resident-driven) and allows the owner to investigate and transition status to `IN_PROGRESS` or `RESOLVED` with technician audit notes.
 
 ---
 

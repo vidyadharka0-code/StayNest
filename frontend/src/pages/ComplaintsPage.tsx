@@ -14,8 +14,7 @@ import { ComplaintsTable } from '../components/complaints/ComplaintsTable';
 import { MaintenanceOverview } from '../components/complaints/MaintenanceOverview';
 import { ComplaintDetailsDialog } from '../components/complaints/ComplaintDetailsDialog';
 import { ComplaintUpdateDialog } from '../components/complaints/ComplaintUpdateDialog';
-import { CreateComplaintDialog } from '../components/complaints/CreateComplaintDialog';
-import { PlusCircle, Wrench, MessageSquareWarning, RefreshCw, AlertCircle } from 'lucide-react';
+import { Wrench, MessageSquareWarning, RefreshCw, AlertCircle } from 'lucide-react';
 
 export const ComplaintsPage: React.FC = () => {
   // Active Tab
@@ -43,7 +42,6 @@ export const ComplaintsPage: React.FC = () => {
   const [selectedComplaint, setSelectedComplaint] = useState<ComplaintDto | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
   const [isUpdateOpen, setIsUpdateOpen] = useState(false);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   // Success Notification banner
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -167,12 +165,6 @@ export const ComplaintsPage: React.FC = () => {
     }
   };
 
-  const handleComplaintCreated = (created: ComplaintDto) => {
-    showToast(`Complaint ticket #${String(created.id).padStart(4, '0')} registered successfully.`);
-    fetchComplaints();
-    fetchSummary();
-  };
-
   return (
     <div className="space-y-6">
       {/* Toast Banner */}
@@ -195,12 +187,12 @@ export const ComplaintsPage: React.FC = () => {
             <h1 className="text-2xl font-bold tracking-tight text-slate-900">
               Complaints & Maintenance
             </h1>
-            <span className="bg-sky-100 text-sky-800 text-xs px-2.5 py-0.5 rounded-full font-semibold">
-              Phase 7F
+            <span className="bg-slate-100 text-slate-700 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-slate-200">
+              Resolution Desk
             </span>
           </div>
           <p className="text-sm text-slate-500 mt-1">
-            Receive, investigate, track, and resolve resident complaints and property maintenance work orders.
+            Review, investigate, track, and resolve resident complaints and property maintenance work orders. Residents submit tickets via the Member Portal.
           </p>
         </div>
 
@@ -215,13 +207,6 @@ export const ComplaintsPage: React.FC = () => {
             title="Refresh Complaints"
           >
             <RefreshCw className={`w-4 h-4 ${isLoadingComplaints ? 'animate-spin' : ''}`} />
-          </button>
-          <button
-            onClick={() => setIsCreateOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm shadow-sm transition-colors"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Register Complaint</span>
           </button>
         </div>
       </div>
@@ -343,13 +328,6 @@ export const ComplaintsPage: React.FC = () => {
         isOpen={isUpdateOpen}
         onClose={() => setIsUpdateOpen(false)}
         onSuccess={handleStatusUpdated}
-      />
-
-      {/* Create Complaint Dialog */}
-      <CreateComplaintDialog
-        isOpen={isCreateOpen}
-        onClose={() => setIsCreateOpen(false)}
-        onCreated={handleComplaintCreated}
       />
     </div>
   );

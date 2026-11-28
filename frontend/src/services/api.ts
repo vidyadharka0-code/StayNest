@@ -20,11 +20,17 @@ api.interceptors.response.use(
       ? (responseData?.error?.details[0] as any)?.message
       : undefined;
 
-    const message =
+    let message =
       firstDetailMessage ||
-      responseData?.message ||
-      error.message ||
-      "An unexpected server error occurred.";
+      responseData?.message;
+
+    if (!message) {
+      if (error.response?.status === 500 && (!responseData || typeof responseData === "string")) {
+        message = "Backend server is unreachable. Please ensure the backend server is running on port 5000.";
+      } else {
+        message = error.message || "An unexpected server error occurred.";
+      }
+    }
 
     const apiError: ApiError = {
       statusCode: error.response?.status || 500,
