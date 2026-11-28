@@ -476,7 +476,7 @@ export async function getMemberReceiptPdf(user: AuthenticatedUser, paymentId: nu
 
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
-    select: { id: true, memberId: true, isReversed: true },
+    select: { id: true, memberId: true },
   });
 
   if (!payment || payment.memberId !== member.id) {
