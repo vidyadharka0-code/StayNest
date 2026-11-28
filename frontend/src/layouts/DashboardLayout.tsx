@@ -74,10 +74,18 @@ export const DashboardLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
+      {/* Skip to Main Content Link (WCAG 2.2 AA) */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-sky-600 focus:text-white focus:rounded-lg focus:shadow-xl focus:ring-2 focus:ring-sky-400 focus:outline-none text-sm font-semibold transition-all"
+      >
+        Skip to main content
+      </a>
+
       {/* Mobile Top Header */}
-      <div className="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-900 text-lg">
+      <div className="md:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800 z-20">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-900 text-lg shadow-sm">
             S
           </div>
           <span className="font-bold text-lg tracking-tight">StayNest</span>
@@ -86,22 +94,23 @@ export const DashboardLayout: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate("/notifications")}
-            className="relative p-2 rounded-md hover:bg-slate-800 text-slate-300"
+            className="relative p-2.5 rounded-lg hover:bg-slate-800 text-slate-300 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
             aria-label="View notifications"
           >
             <Bell className="w-5 h-5" />
             {unreadCount > 0 && (
               <NotificationBadge
                 count={unreadCount}
-                className="absolute top-1 right-1"
+                className="absolute top-1.5 right-1.5"
               />
             )}
           </button>
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-md hover:bg-slate-800 text-slate-300"
+            className="p-2.5 rounded-lg hover:bg-slate-800 text-slate-300 min-w-[44px] min-h-[44px] flex items-center justify-center transition-colors"
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -193,8 +202,16 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        <main className="flex-1">
-          <Outlet />
+        <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          <React.Suspense
+            fallback={
+              <div className="p-8 flex items-center justify-center min-h-[400px]">
+                <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+            }
+          >
+            <Outlet />
+          </React.Suspense>
         </main>
       </div>
     </div>

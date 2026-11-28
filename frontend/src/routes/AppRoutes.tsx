@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
@@ -8,29 +8,31 @@ import { OpeningPage } from '../pages/OpeningPage';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { DashboardPlaceholderPage } from '../pages/DashboardPlaceholderPage';
-import { FloorsPage } from '../pages/FloorsPage';
-import { RoomDetailsPage } from '../pages/RoomDetailsPage';
-import { MembersPage } from '../pages/MembersPage';
-import { RegisterMemberPage } from '../pages/RegisterMemberPage';
-import { MemberProfilePage } from '../pages/MemberProfilePage';
-import { EditMemberPage } from '../pages/EditMemberPage';
-import { RentDashboardPage } from '../pages/RentDashboardPage';
-import { RentRecordsPage } from '../pages/RentRecordsPage';
-import { RentDetailsPage } from '../pages/RentDetailsPage';
-import { GenerateRentPage } from '../pages/GenerateRentPage';
-import { PaymentsPage } from '../pages/PaymentsPage';
-import { PaymentDetailsPage } from '../pages/PaymentDetailsPage';
-import { ComplaintsPage } from '../pages/ComplaintsPage';
-import { ComplaintDetailsPage } from '../pages/ComplaintDetailsPage';
-import { AnnouncementsPage } from '../pages/AnnouncementsPage';
-import { MemberAnnouncementsPage } from '../pages/MemberAnnouncementsPage';
-import { NotificationsPage } from '../pages/NotificationsPage';
-import { MemberDashboardPage } from '../pages/member/MemberDashboardPage';
-import { MemberProfileViewPage } from '../pages/member/MemberProfileViewPage';
-import { MemberRentPage } from '../pages/member/MemberRentPage';
-import { MemberPaymentsPage } from '../pages/member/MemberPaymentsPage';
-import { MemberComplaintsPage } from '../pages/member/MemberComplaintsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+
+// Route-level code splitting for authenticated pages
+const FloorsPage = React.lazy(() => import('../pages/FloorsPage').then(m => ({ default: m.FloorsPage })));
+const RoomDetailsPage = React.lazy(() => import('../pages/RoomDetailsPage').then(m => ({ default: m.RoomDetailsPage })));
+const MembersPage = React.lazy(() => import('../pages/MembersPage').then(m => ({ default: m.MembersPage })));
+const RegisterMemberPage = React.lazy(() => import('../pages/RegisterMemberPage').then(m => ({ default: m.RegisterMemberPage })));
+const MemberProfilePage = React.lazy(() => import('../pages/MemberProfilePage').then(m => ({ default: m.MemberProfilePage })));
+const EditMemberPage = React.lazy(() => import('../pages/EditMemberPage').then(m => ({ default: m.EditMemberPage })));
+const RentDashboardPage = React.lazy(() => import('../pages/RentDashboardPage').then(m => ({ default: m.RentDashboardPage })));
+const RentRecordsPage = React.lazy(() => import('../pages/RentRecordsPage').then(m => ({ default: m.RentRecordsPage })));
+const RentDetailsPage = React.lazy(() => import('../pages/RentDetailsPage').then(m => ({ default: m.RentDetailsPage })));
+const GenerateRentPage = React.lazy(() => import('../pages/GenerateRentPage').then(m => ({ default: m.GenerateRentPage })));
+const PaymentsPage = React.lazy(() => import('../pages/PaymentsPage').then(m => ({ default: m.PaymentsPage })));
+const PaymentDetailsPage = React.lazy(() => import('../pages/PaymentDetailsPage').then(m => ({ default: m.PaymentDetailsPage })));
+const ComplaintsPage = React.lazy(() => import('../pages/ComplaintsPage').then(m => ({ default: m.ComplaintsPage })));
+const ComplaintDetailsPage = React.lazy(() => import('../pages/ComplaintDetailsPage').then(m => ({ default: m.ComplaintDetailsPage })));
+const AnnouncementsPage = React.lazy(() => import('../pages/AnnouncementsPage').then(m => ({ default: m.AnnouncementsPage })));
+const MemberAnnouncementsPage = React.lazy(() => import('../pages/MemberAnnouncementsPage').then(m => ({ default: m.MemberAnnouncementsPage })));
+const NotificationsPage = React.lazy(() => import('../pages/NotificationsPage').then(m => ({ default: m.NotificationsPage })));
+const MemberDashboardPage = React.lazy(() => import('../pages/member/MemberDashboardPage').then(m => ({ default: m.MemberDashboardPage })));
+const MemberProfileViewPage = React.lazy(() => import('../pages/member/MemberProfileViewPage').then(m => ({ default: m.MemberProfileViewPage })));
+const MemberRentPage = React.lazy(() => import('../pages/member/MemberRentPage').then(m => ({ default: m.MemberRentPage })));
+const MemberPaymentsPage = React.lazy(() => import('../pages/member/MemberPaymentsPage').then(m => ({ default: m.MemberPaymentsPage })));
+const MemberComplaintsPage = React.lazy(() => import('../pages/member/MemberComplaintsPage').then(m => ({ default: m.MemberComplaintsPage })));
 
 const RootIndexRedirect: React.FC = () => {
   const { user } = useAuth();
@@ -67,7 +69,14 @@ const MainLayoutRoute: React.FC = () => {
 
 export const AppRoutes: React.FC = () => {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-950">
+          <LoadingSpinner size="lg" message="Loading StayNest..." />
+        </div>
+      }
+    >
+      <Routes>
       {/* Public Route: Login */}
       <Route
         path="/login"
@@ -140,5 +149,6 @@ export const AppRoutes: React.FC = () => {
       {/* 404 Catch-All Route */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
+    </Suspense>
   );
 };
