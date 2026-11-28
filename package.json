@@ -38,6 +38,7 @@
     "test:phase7g:browser": "tsx scripts/test-phase7g-browser.ts",
     "test:phase7h": "tsx scripts/test-phase7h.ts",
     "test:phase7h:browser": "tsx scripts/test-phase7h-browser.ts",
+    "test:opening:browser": "tsx scripts/test-opening-page-browser.ts",
     "test:audit:kyc": "tsx scripts/test-phase7c-kyc.ts",
     "test:audit:financial": "tsx scripts/test-phase7c-financial.ts",
     "test:audit:overdue": "tsx scripts/test-partially-paid-overdue.ts",

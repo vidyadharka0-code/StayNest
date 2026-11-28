@@ -271,8 +271,8 @@ async function runTests() {
     });
     assert(!!room101 && room101.beds.length > 0, "Room 101 exists with available bed");
     assert(!!room102 && room102.beds.length > 0, "Room 102 exists with available bed");
-    const bedA = room101.beds[0];
-    const bedB = room102.beds[0];
+    const bedA = room101!.beds[0];
+    const bedB = room102!.beds[0];
 
     // 3. Member A fixture
     const memberA = await prisma.member.create({
@@ -672,7 +672,7 @@ async function runTests() {
     const complaintB = await prisma.complaint.create({
       data: {
         memberId: memberB.id,
-        roomId: room102.id,
+        roomId: room102!.id,
         category: ComplaintCategory.WIFI,
         title: "Member B WiFi Issue",
         description: "Member B private complaint details.",

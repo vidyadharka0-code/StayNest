@@ -1,9 +1,11 @@
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
 import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
+import { OpeningPage } from '../pages/OpeningPage';
+import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { DashboardPlaceholderPage } from '../pages/DashboardPlaceholderPage';
 import { FloorsPage } from '../pages/FloorsPage';
@@ -38,6 +40,31 @@ const RootIndexRedirect: React.FC = () => {
   return <DashboardPlaceholderPage />;
 };
 
+const MainLayoutRoute: React.FC = () => {
+  const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950">
+        <LoadingSpinner size="lg" message="Loading StayNest..." />
+      </div>
+    );
+  }
+
+  // If at root "/" and not authenticated, render the full-screen OpeningPage directly
+  if (location.pathname === "/" && !isAuthenticated) {
+    return <OpeningPage />;
+  }
+
+  // Otherwise, protect the route and render DashboardLayout
+  return (
+    <ProtectedRoute>
+      <DashboardLayout />
+    </ProtectedRoute>
+  );
+};
+
 export const AppRoutes: React.FC = () => {
   return (
     <Routes>
@@ -51,14 +78,10 @@ export const AppRoutes: React.FC = () => {
         }
       />
 
-      {/* Protected Routes: Authenticated Users (Owner, Manager, Staff, Member) */}
+      {/* Protected Routes: Authenticated Users (Owner, Manager, Staff, Member) or Opening Page at "/" */}
       <Route
         path="/"
-        element={
-          <ProtectedRoute>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
+        element={<MainLayoutRoute />}
       >
         {/* Universal Authenticated Routes */}
         <Route index element={<RootIndexRedirect />} />
