@@ -157,7 +157,8 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
     },
   });
 
-  const latestPayment = recentPaymentsList.find((p) => !p.isReversed) || recentPaymentsList[0];
+  const latestPayment =
+    recentPaymentsList.find((p: any) => !p.isReversed) || recentPaymentsList[0];
 
   const paymentSummary = latestPayment
     ? {
@@ -175,14 +176,14 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
         paymentDate: null,
       };
 
-  const formattedRecentPayments = recentPaymentsList.map((p) => ({
+  const formattedRecentPayments = recentPaymentsList.map((p: any) => ({
     id: p.id,
     amount: Number(p.amount),
     paymentMethod: p.paymentMethod,
     transactionReference: p.transactionReference || "Direct Receipt",
     paymentDate: p.paymentDate.toISOString().split("T")[0],
     billingPeriod: p.rentRecord?.billingPeriod || "N/A",
-    isReversed: p.isReversed,
+    isReversed: Boolean(p.isReversed),
     status: p.isReversed ? "REVERSED" : "SUCCESS",
     hasReceipt: !p.isReversed,
   }));
@@ -443,7 +444,7 @@ export async function getMemberPayments(user: AuthenticatedUser, query: MemberPa
   ]);
 
   return {
-    records: payments.map((p) => ({
+    records: payments.map((p: any) => ({
       id: p.id,
       amount: Number(p.amount),
       paymentMethod: p.paymentMethod,
@@ -451,7 +452,7 @@ export async function getMemberPayments(user: AuthenticatedUser, query: MemberPa
       paymentDate: p.paymentDate.toISOString().split("T")[0],
       billingPeriod: p.rentRecord?.billingPeriod || "N/A",
       notes: p.notes,
-      isReversed: p.isReversed,
+      isReversed: Boolean(p.isReversed),
       reversedAt: p.reversedAt ? p.reversedAt.toISOString().split("T")[0] : null,
       reversalReason: p.reversalReason,
       hasReceipt: !p.isReversed,
