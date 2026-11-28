@@ -32,6 +32,8 @@ const suites: Array<{ script: string; name: string }> = [
   { script: "scripts/test-phase7f-browser.ts", name: "Phase 7F Playwright Browser Suite" },
   { script: "scripts/test-phase7g.ts", name: "Phase 7G Announcements & Notifications" },
   { script: "scripts/test-phase7g-browser.ts", name: "Phase 7G Playwright Browser Suite" },
+  { script: "scripts/test-phase7h.ts", name: "Phase 7H Member Portal Integration" },
+  { script: "scripts/test-phase7h-browser.ts", name: "Phase 7H Playwright Browser Suite" },
   { script: "scripts/test-phase7c-kyc.ts", name: "Phase 7C.1 KYC Security Audit" },
   { script: "scripts/test-phase7c-financial.ts", name: "Phase 7C.1 Financial Verification" },
   { script: "scripts/test-partially-paid-overdue.ts", name: "Phase 7C.1 Overdue Rent Lifecycle" },
@@ -77,14 +79,14 @@ function extractCountFromOutput(output: string, scriptPath: string): { count: nu
 
 async function runReconciliation() {
   console.log("==================================================================");
-  console.log("  STAYNEST: PROGRAMMATIC 21-SUITE TEST RECONCILIATION RUNNER");
+  console.log(`  STAYNEST: PROGRAMMATIC ${suites.length}-SUITE TEST RECONCILIATION RUNNER`);
   console.log("==================================================================\n");
 
   const results: SuiteResult[] = [];
 
   for (let i = 0; i < suites.length; i++) {
     const s = suites[i];
-    process.stdout.write(`[${i + 1}/21] Executing ${s.script}... `);
+    process.stdout.write(`[${i + 1}/${suites.length}] Executing ${s.script}... `);
     const start = Date.now();
 
     try {
@@ -155,8 +157,8 @@ async function runReconciliation() {
   }
 
   console.log("==================================================================");
-  console.log(`GRAND TOTAL: ${grandTotal} (${totalAssertions} assertions across 16 suites + ${totalScenarios} scenarios across 5 browser suites)`);
-  console.log(`ALL 21 SUITES EXITED 0: ${results.every((r) => r.exitCode === 0)}`);
+  console.log(`GRAND TOTAL: ${grandTotal} (${totalAssertions} assertions across ${results.filter((r) => r.unit === "assertions").length} suites + ${totalScenarios} scenarios across ${results.filter((r) => r.unit === "scenarios").length} browser suites)`);
+  console.log(`ALL ${suites.length} SUITES EXITED 0: ${results.every((r) => r.exitCode === 0)}`);
   console.log("==================================================================\n");
 }
 

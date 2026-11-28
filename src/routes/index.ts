@@ -12,6 +12,7 @@ import paymentRoutes from "./payment.routes.js";
 import complaintRoutes from "./complaint.routes.js";
 import notificationRoutes from "./notification.routes.js";
 import announcementRoutes from "./announcement.routes.js";
+import memberPortalRoutes from "./memberPortal.routes.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = Router();
@@ -97,6 +98,16 @@ router.get("/", (_req, res) => {
           updateStatus: "PATCH /api/announcements/:id/status",
           delete: "DELETE /api/announcements/:id",
         },
+        memberPortal: {
+          dashboard: "GET /api/member/dashboard",
+          profile: "GET /api/member/profile",
+          rent: "GET /api/member/rent",
+          payments: "GET /api/member/payments",
+          receipt: "GET /api/member/payments/:id/receipt",
+          complaints: "GET /api/member/complaints",
+          complaintDetails: "GET /api/member/complaints/:id",
+          createComplaint: "POST /api/member/complaints",
+        },
       },
     },
     "StayNest API Gateway"
@@ -117,5 +128,6 @@ router.use("/payments", paymentRoutes);
 router.use("/complaints", complaintRoutes);
 router.use("/notifications", notificationRoutes);
 router.use("/announcements", announcementRoutes);
+router.use("/member", memberPortalRoutes);
 
 export default router;

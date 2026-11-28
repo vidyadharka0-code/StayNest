@@ -23,7 +23,7 @@ export const LoginPage: React.FC = () => {
 
     // Client-side quick validation
     if (!email.trim()) {
-      setErrorMessage("Please enter your registered owner email address.");
+      setErrorMessage("Please enter your registered email address.");
       return;
     }
     if (!password) {
@@ -33,8 +33,14 @@ export const LoginPage: React.FC = () => {
 
     try {
       setIsSubmitting(true);
-      await login({ email: email.trim(), password });
-      navigate(destination, { replace: true });
+      const loggedUser = await login({ email: email.trim(), password });
+      const targetDestination =
+        destination && destination !== "/"
+          ? destination
+          : loggedUser?.role === "MEMBER"
+          ? "/member/dashboard"
+          : "/";
+      navigate(targetDestination, { replace: true });
     } catch (err: any) {
       setErrorMessage(
         err.message || "Authentication failed. Please verify your credentials."

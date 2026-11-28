@@ -2,6 +2,7 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
+import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { DashboardPlaceholderPage } from '../pages/DashboardPlaceholderPage';
@@ -22,7 +23,20 @@ import { ComplaintDetailsPage } from '../pages/ComplaintDetailsPage';
 import { AnnouncementsPage } from '../pages/AnnouncementsPage';
 import { MemberAnnouncementsPage } from '../pages/MemberAnnouncementsPage';
 import { NotificationsPage } from '../pages/NotificationsPage';
+import { MemberDashboardPage } from '../pages/member/MemberDashboardPage';
+import { MemberProfileViewPage } from '../pages/member/MemberProfileViewPage';
+import { MemberRentPage } from '../pages/member/MemberRentPage';
+import { MemberPaymentsPage } from '../pages/member/MemberPaymentsPage';
+import { MemberComplaintsPage } from '../pages/member/MemberComplaintsPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+
+const RootIndexRedirect: React.FC = () => {
+  const { user } = useAuth();
+  if (user?.role === 'MEMBER') {
+    return <Navigate to="/member/dashboard" replace />;
+  }
+  return <DashboardPlaceholderPage />;
+};
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -47,15 +61,23 @@ export const AppRoutes: React.FC = () => {
         }
       >
         {/* Universal Authenticated Routes */}
+        <Route index element={<RootIndexRedirect />} />
         <Route path="notifications" element={<NotificationsPage />} />
         <Route path="member/announcements" element={<MemberAnnouncementsPage />} />
+
+        {/* Member-Only Self-Service Routes */}
+        <Route element={<ProtectedRoute allowedRoles={['MEMBER']} />}>
+          <Route path="member/dashboard" element={<MemberDashboardPage />} />
+          <Route path="member/profile" element={<MemberProfileViewPage />} />
+          <Route path="member/rent" element={<MemberRentPage />} />
+          <Route path="member/payments" element={<MemberPaymentsPage />} />
+          <Route path="member/complaints" element={<MemberComplaintsPage />} />
+        </Route>
 
         {/* Owner-Only Routes */}
         <Route
           element={<ProtectedRoute allowedRoles={['OWNER']} />}
         >
-          <Route index element={<DashboardPlaceholderPage />} />
-
           {/* Phase 7B Floor & Room Inventory Routes */}
           <Route path="floors" element={<FloorsPage />} />
           <Route path="floors/:floorId" element={<FloorsPage />} />

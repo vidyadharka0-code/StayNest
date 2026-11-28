@@ -55,6 +55,11 @@ export const DashboardLayout: React.FC = () => {
   ];
 
   const memberNavItems = [
+    { label: "Dashboard", path: "/member/dashboard", icon: LayoutDashboard, ready: true },
+    { label: "My Profile", path: "/member/profile", icon: Users, ready: true },
+    { label: "Rent Status", path: "/member/rent", icon: Receipt, ready: true },
+    { label: "Payment History", path: "/member/payments", icon: CreditCard, ready: true },
+    { label: "Complaints", path: "/member/complaints", icon: MessageSquareWarning, ready: true },
     { label: "Announcements", path: "/member/announcements", icon: Megaphone, ready: true },
     {
       label: "Notifications",
