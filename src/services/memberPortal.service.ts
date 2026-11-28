@@ -224,15 +224,16 @@ export async function getMemberDashboard(user: AuthenticatedUser) {
   // 5. Active Community Announcements (Top 3 active, strictly excluding archived & deactivated)
   const todayISTStr = getTodayISTString();
   const todayISTDate = new Date(`${todayISTStr}T00:00:00.000Z`);
+  const announcementWhere: any = {
+    isArchived: false,
+    isDeactivated: false,
+    OR: [
+      { expiresAt: null },
+      { expiresAt: { gte: todayISTDate } },
+    ],
+  };
   const activeAnnouncements = await prisma.announcement.findMany({
-    where: {
-      isArchived: false,
-      isDeactivated: false,
-      OR: [
-        { expiresAt: null },
-        { expiresAt: { gte: todayISTDate } },
-      ],
-    },
+    where: announcementWhere,
     orderBy: { createdAt: "desc" },
     take: 3,
     select: {
