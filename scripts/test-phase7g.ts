@@ -448,6 +448,36 @@ async function runTests() {
     assert(reactivateRes.body.data.status === "ACTIVE", "Status toggled back to ACTIVE");
     assert(reactivateRes.body.data.expiresAt === null, "expiresAt reset to null on reactivation");
 
+    // 6d. Test preserving future expiration date across deactivate/reactivate
+    const futureAnnId = createdAnnouncementIds[1];
+    const deactFutureRes = await request(
+      port,
+      "PATCH",
+      `/api/announcements/${futureAnnId}/status`,
+      { isActive: false },
+      ownerCookies
+    );
+    assert(deactFutureRes.status === 200, "Deactivating future announcement returns 200");
+    assert(deactFutureRes.body.data.status === "EXPIRED", "Status toggled to EXPIRED");
+
+    const reactFutureRes = await request(
+      port,
+      "PATCH",
+      `/api/announcements/${futureAnnId}/status`,
+      { isActive: true },
+      ownerCookies
+    );
+    assert(reactFutureRes.status === 200, "Reactivating future announcement returns 200");
+    assert(reactFutureRes.body.data.status === "ACTIVE", "Status toggled back to ACTIVE");
+    assert(
+      reactFutureRes.body.data.expiresAt === futureDateStr,
+      "Original future expiration date is successfully preserved upon reactivation"
+    );
+    assert(
+      !reactFutureRes.body.data.content.includes("<!-- STAYNEST_ORIGINAL_EXPIRES"),
+      "Content output does not leak internal metadata comments"
+    );
+
     // ================================================================
     // SUITE 7: Community Announcement Feed (GET /api/announcements/feed)
     // ================================================================
@@ -580,6 +610,17 @@ async function runTests() {
     assert(staffNotifRes.status === 200, "Staff GET /api/notifications returns 200 OK");
     const staffHasOwnerNotif = staffNotifRes.body.data.records.some((n: any) => n.id === ownerNotif.id);
     assert(!staffHasOwnerNotif, "Staff notification list excludes owner notifications");
+
+    // 9c. Verify role-based actionUrl fan-out for announcements
+    const staffAnnNotifs = staffNotifRes.body.data.records.filter((n: any) =>
+      n.title.startsWith("Announcement:")
+    );
+    if (staffAnnNotifs.length > 0) {
+      assert(
+        staffAnnNotifs[0].actionUrl === "/member/announcements",
+        "Staff/Member announcement notifications route safely to /member/announcements"
+      );
+    }
 
     // ================================================================
     // SUITE 10: Notification Mark As Read & Mark All As Read

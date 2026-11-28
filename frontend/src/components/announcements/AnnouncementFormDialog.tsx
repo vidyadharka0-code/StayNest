@@ -169,6 +169,7 @@ export const AnnouncementFormDialog: React.FC<Props> = ({
               <input
                 id="announcement-expires-input"
                 type="date"
+                min={new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
                 className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"

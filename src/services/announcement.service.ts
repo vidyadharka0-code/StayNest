@@ -1,11 +1,27 @@
 import { prisma } from "../config/prisma.js";
 import { AppError } from "../utils/appError.js";
-import { Prisma, AnnouncementPriority, NotificationType } from "@prisma/client";
+import { Prisma, AnnouncementPriority, NotificationType, UserRole } from "@prisma/client";
 import {
   CreateAnnouncementInput,
   UpdateAnnouncementInput,
   ListAnnouncementsQuery,
 } from "../validators/announcement.validators.js";
+
+const ORIGINAL_EXPIRES_REGEX = /\n?<!-- STAYNEST_ORIGINAL_EXPIRES: (\d{4}-\d{2}-\d{2}) -->/;
+
+export function getTodayISTString(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+export function getTodayDateIST(): Date {
+  const istStr = getTodayISTString();
+  return new Date(`${istStr}T00:00:00.000Z`);
+}
 
 export interface FormattedAnnouncement {
   id: number;
@@ -28,23 +44,26 @@ export interface FormattedAnnouncement {
 }
 
 export function formatAnnouncement(announcement: any): FormattedAnnouncement {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const todayISTStr = getTodayISTString();
+  const expiresAtStr = announcement.expiresAt
+    ? announcement.expiresAt.toISOString().split("T")[0]
+    : null;
 
-  const isExpired = announcement.expiresAt
-    ? new Date(announcement.expiresAt) < today
-    : false;
+  const isExpired = expiresAtStr !== null && expiresAtStr < todayISTStr;
+
+  // Strip any internal metadata marker from content so it is never exposed in API or UI
+  const cleanContent = announcement.content
+    ? announcement.content.replace(ORIGINAL_EXPIRES_REGEX, "").trim()
+    : "";
 
   return {
     id: announcement.id,
     propertyId: announcement.propertyId,
     authorUserId: announcement.authorUserId,
     title: announcement.title,
-    content: announcement.content,
+    content: cleanContent,
     priority: announcement.priority,
-    expiresAt: announcement.expiresAt
-      ? announcement.expiresAt.toISOString().split("T")[0]
-      : null,
+    expiresAt: expiresAtStr,
     status: isExpired ? "EXPIRED" : "ACTIVE",
     isExpired,
     createdAt: announcement.createdAt.toISOString(),
@@ -99,10 +118,12 @@ export async function createAnnouncement(
     // Create notifications for all active users
     const activeUsers = await tx.user.findMany({
       where: { isActive: true },
-      select: { id: true },
+      select: { id: true, role: true },
     });
 
     for (const u of activeUsers) {
+      const actionUrl = u.role === UserRole.OWNER ? "/announcements" : "/member/announcements";
+
       await tx.notification.create({
         data: {
           userId: u.id,
@@ -115,7 +136,7 @@ export async function createAnnouncement(
             created.priority === AnnouncementPriority.CRITICAL
               ? NotificationType.MAINTENANCE_ALERT
               : NotificationType.GENERAL,
-          actionUrl: `/announcements`,
+          actionUrl,
         },
       });
     }
@@ -134,8 +155,7 @@ export async function listAnnouncements(query: ListAnnouncementsQuery) {
   const limit = query.limit || 20;
   const skip = (page - 1) * limit;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = getTodayDateIST();
 
   const where: Prisma.AnnouncementWhereInput = {};
 
@@ -278,6 +298,10 @@ export async function updateAnnouncement(
     data.expiresAt = input.expiresAt
       ? new Date(`${input.expiresAt}T00:00:00.000Z`)
       : null;
+    // If owner explicitly sets a new expiration date, clear any stale preserved marker
+    if (existing.content.match(ORIGINAL_EXPIRES_REGEX)) {
+      data.content = (input.content ?? existing.content).replace(ORIGINAL_EXPIRES_REGEX, "").trim();
+    }
   }
 
   const updated = await prisma.announcement.update({
@@ -295,6 +319,7 @@ export async function updateAnnouncement(
 
 /**
  * Deactivate or reactivate an announcement by updating expiration date
+ * Safely preserves configured future expiration date across deactivate/reactivate cycles.
  */
 export async function updateAnnouncementStatus(
   id: number,
@@ -308,20 +333,73 @@ export async function updateAnnouncementStatus(
     throw new AppError("Announcement not found", 404, { id }, "ANNOUNCEMENT_NOT_FOUND");
   }
 
+  const todayISTStr = getTodayISTString();
   const yesterday = new Date(Date.now() - 86400000);
-  const updated = await prisma.announcement.update({
-    where: { id },
-    data: {
-      expiresAt: isActive ? null : yesterday,
-    },
-    include: {
-      author: {
-        select: { id: true, name: true, email: true, role: true },
-      },
-    },
-  });
 
-  return formatAnnouncement(updated);
+  if (!isActive) {
+    // DEACTIVATE:
+    // If the announcement currently has a future expiration date, preserve it in content comment metadata
+    let newContent = existing.content;
+    const existingDateStr = existing.expiresAt
+      ? existing.expiresAt.toISOString().split("T")[0]
+      : null;
+
+    if (existingDateStr && existingDateStr >= todayISTStr) {
+      if (!ORIGINAL_EXPIRES_REGEX.test(newContent)) {
+        newContent = `${newContent.trim()}\n<!-- STAYNEST_ORIGINAL_EXPIRES: ${existingDateStr} -->`;
+      }
+    }
+
+    const updated = await prisma.announcement.update({
+      where: { id },
+      data: {
+        content: newContent,
+        expiresAt: yesterday,
+      },
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, role: true },
+        },
+      },
+    });
+
+    return formatAnnouncement(updated);
+  } else {
+    // REACTIVATE:
+    // Check if original expiration date was preserved in metadata
+    const match = existing.content.match(ORIGINAL_EXPIRES_REGEX);
+    let newExpiresAt: Date | null = null;
+    let newContent = existing.content;
+
+    if (match) {
+      const origDateStr = match[1];
+      newContent = existing.content.replace(ORIGINAL_EXPIRES_REGEX, "").trim();
+
+      // If the preserved date is still today or in the future, restore it!
+      if (origDateStr >= todayISTStr) {
+        newExpiresAt = new Date(`${origDateStr}T00:00:00.000Z`);
+      } else {
+        newExpiresAt = null;
+      }
+    } else {
+      newExpiresAt = null;
+    }
+
+    const updated = await prisma.announcement.update({
+      where: { id },
+      data: {
+        content: newContent,
+        expiresAt: newExpiresAt,
+      },
+      include: {
+        author: {
+          select: { id: true, name: true, email: true, role: true },
+        },
+      },
+    });
+
+    return formatAnnouncement(updated);
+  }
 }
 
 /**
