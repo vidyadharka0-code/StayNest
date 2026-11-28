@@ -25,6 +25,16 @@
     @apply bg-sky-200 text-sky-950;
   }
 
+  /* Accessible primary button contrast calibration (WCAG 2.2 AA >= 4.5:1 for normal text) */
+  button.bg-sky-600,
+  a.bg-sky-600 {
+    background-color: #0369a1; /* sky-700 yields 5.88:1 contrast with white text */
+  }
+  button.bg-sky-600:hover,
+  a.bg-sky-600:hover {
+    background-color: #075985; /* sky-800 */
+  }
+
   /* Accessible table headers */
   th {
     @apply text-xs font-semibold uppercase tracking-wider text-slate-500;

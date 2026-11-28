@@ -4,13 +4,13 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { PublicRoute } from './PublicRoute';
 import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
-import { OpeningPage } from '../pages/OpeningPage';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { DashboardPlaceholderPage } from '../pages/DashboardPlaceholderPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
 
-// Route-level code splitting for authenticated pages
+// Route-level code splitting
+const OpeningPage = React.lazy(() => import('../pages/OpeningPage').then(m => ({ default: m.OpeningPage })));
 const FloorsPage = React.lazy(() => import('../pages/FloorsPage').then(m => ({ default: m.FloorsPage })));
 const RoomDetailsPage = React.lazy(() => import('../pages/RoomDetailsPage').then(m => ({ default: m.RoomDetailsPage })));
 const MembersPage = React.lazy(() => import('../pages/MembersPage').then(m => ({ default: m.MembersPage })));

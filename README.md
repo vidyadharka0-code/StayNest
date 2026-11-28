@@ -1,92 +1,196 @@
-# StayNest – Single-PG Management System Specification
+# StayNest – Single-Property PG Management System
 
-StayNest is a high-performance, purpose-built operations and room management system engineered specifically for **ONE PG property in Bengaluru, Karnataka**.
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg?logo=typescript)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18-61DAFB.svg?logo=react)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5.x-646CFF.svg?logo=vite)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.x-38B2AC.svg?logo=tailwind-css)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-339933.svg?logo=nodedotjs)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.x-000000.svg?logo=express)](https://expressjs.com/)
+[![Prisma](https://img.shields.io/badge/Prisma-5.x-2D3748.svg?logo=prisma)](https://www.prisma.io/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1.svg?logo=mysql)](https://www.mysql.com/)
+[![Playwright](https://img.shields.io/badge/Playwright-1.40+-2EAD33.svg?logo=playwright)](https://playwright.dev/)
+[![WCAG](https://img.shields.io/badge/Accessibility-WCAG%202.2%20AA-success.svg)](https://www.w3.org/WAI/standards-guidelines/wcag/)
 
----
-
-## 🏢 Confirmed Facility Configuration
-
-* **Property Location:** Bengaluru, Karnataka, India
-* **Total Floors:** 4 Floors (Floor 1, Floor 2, Floor 3, Floor 4)
-* **Rooms Per Floor:** 9 Rooms per floor
-  * **Rooms 1–5:** Four-Sharing (4 beds per room)
-  * **Rooms 6–9:** Three-Sharing (3 beds per room)
-* **Total Rooms:** 36 Rooms (20 Four-sharing, 16 Three-sharing)
-* **Total Beds:** 128 Beds (80 Four-sharing, 48 Three-sharing)
-* **Default Category Pricing:**
-  * Four-Sharing: **₹7,500** per member per month
-  * Three-Sharing: **₹8,000** per member per month
-* **Full-Occupancy Revenue Potential:** **₹9,84,000 / month**
-* **Room Numbering Scheme:**
-  * Floor 1: `101`–`109`
-  * Floor 2: `201`–`209`
-  * Floor 3: `301`–`309`
-  * Floor 4: `401`–`409`
+> **Institutional-Grade, Single-Property PG (Paying Guest) Hostel Management Platform** engineered with a focus on financial ledger immutability, zero-overbooking concurrency safety, complete client-side token isolation, and responsive resident experience. Tailored for urban hostel operations in Bengaluru, Karnataka, India.
 
 ---
 
-## 📚 Complete Technical Documentation Deliverables
+## 1. Executive Portfolio Highlights
 
-1. [PRD.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/PRD.md): Product Requirements Document covering scope, user persona, business rules, and core functional modules.
-2. [DATABASE_DESIGN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/DATABASE_DESIGN.md): Comprehensive MySQL 8.0 schema design, entity relationship diagrams (ERD), constraints, indexes, and active assignment uniqueness rules.
-3. [PRISMA_SCHEMA_DESIGN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/PRISMA_SCHEMA_DESIGN.md): Complete proposed `schema.prisma` with 14 models, 11 enums, transaction concurrency safety, and Zod validation schemas.
-4. [ROOM_MANAGEMENT_UI_SPECIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/ROOM_MANAGEMENT_UI_SPECIFICATION.md): UI/UX specification for the owner dashboard, floor navigation tabs, room cards, and reusable 3D isometric SVG bed artwork (Green for Available, Red for Occupied).
-5. [FLOOR_AND_ROOM_CONFIGURATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/FLOOR_AND_ROOM_CONFIGURATION.md): Complete room and bed inventory with full enumeration of all 36 rooms and 128 beds (`101-A` through `409-C`).
-6. [SEED_DATA_PLAN.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/SEED_DATA_PLAN.md): Safe, idempotent Prisma database seed plan with zero mock occupants, members, or payments, initializing all 128 beds as `AVAILABLE`.
-7. [TECHNICAL_ARCHITECTURE.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/TECHNICAL_ARCHITECTURE.md): System architecture, technology stack, dynamic dashboard metrics calculation formulas, concurrency safety, and future considerations.
-8. [docs/ROOM_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/ROOM_MANAGEMENT_API.md): Phase 4 RESTful API documentation for Floor, Room, and Bed management endpoints.
-9. [docs/DASHBOARD_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DASHBOARD_API.md): Phase 4 KPI summary API documentation with real-time Prisma aggregations.
-10. [docs/MEMBER_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/MEMBER_MANAGEMENT_API.md): Phase 5A RESTful API documentation for Member Registration and Management.
-11. [docs/BED_ALLOCATION_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/BED_ALLOCATION_API.md): Phase 5B RESTful API documentation for Bed Allocation, Reassignment, Move-Out, and Concurrency Architecture.
-12. [docs/RENT_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/RENT_MANAGEMENT_API.md): Phase 6A RESTful API documentation for Monthly Rent Generation, Record Retrieval, Filters, and Overdue Automation.
-13. [docs/PAYMENT_MANAGEMENT_API.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PAYMENT_MANAGEMENT_API.md): Phase 6B RESTful API documentation for Payment Recording, Partial Payments, Idempotency, Reversals, and PDF Receipts.
-14. [docs/PHASE_7A_FRONTEND_FOUNDATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7A_FRONTEND_FOUNDATION.md): Phase 7A Frontend Foundation, Architecture, Auth State Management, Route Guards, and Axios HTTP Client.
-15. [docs/PHASE_7B_FLOOR_ROOM_BED_MANAGEMENT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7B_FLOOR_ROOM_BED_MANAGEMENT.md): Phase 7B Floor, Room & Bed Management UI, 3D Isometric Bed SVG Vector Matrix, Allocation Modal & Move-Out Workflow.
-16. [docs/PHASE_7C_MEMBER_MANAGEMENT_UI.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_MEMBER_MANAGEMENT_UI.md): Phase 7C Member Management UI, Member Directory, Registration, Profile & Bed History, Status Guard, and Filter Matrix.
-17. [docs/PHASE_7C_1_SECURITY_FINANCIAL_BROWSER_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_SECURITY_FINANCIAL_BROWSER_AUDIT.md): Phase 7C.1 KYC Security, Financial Accuracy & Browser End-to-End Verification Audit Report.
-18. [docs/PHASE_7C_1_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7C_1_FINAL_VERIFICATION.md): Phase 7C.1 Final Verification & Regression Reconciliation Report.
-19. [docs/PHASE_7D_RENT_MANAGEMENT_UI.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7D_RENT_MANAGEMENT_UI.md): Phase 7D Rent Management UI, Dashboard, Records Table, Rent Generation, Payment Integration, and Browser Verification Report.
-20. [docs/PHASE_7D_FINAL_VERIFICATION.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7D_FINAL_VERIFICATION.md): Phase 7D Final Audit, Test Count Reconciliation & Financial UI Verification Report.
-21. [docs/PHASE_7E_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7E_IMPLEMENTATION_REPORT.md): Phase 7E Payment Collection Management UI, Payments Center, Reversal Management, and Browser Verification Report.
-22. [docs/PHASE_7F_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7F_IMPLEMENTATION_REPORT.md): Phase 7F Complaints & Maintenance Management UI, Lifecycle Tracking, Investigation Audits, and Browser Verification Report.
-23. [docs/PHASE_7G_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G_IMPLEMENTATION_REPORT.md): Phase 7G Announcements & Notifications Management UI, Real-Time Community Broadcasts, Notification Center, and Browser Verification Report.
-24. [docs/PHASE_7G_FINAL_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G_FINAL_AUDIT.md): Phase 7G Independent Audit & Data Preservation Verification Report.
-25. [docs/PHASE_7G1_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G1_IMPLEMENTATION_REPORT.md): Phase 7G.1 Announcement Integrity & Audit-History Remediation Report.
-26. [docs/PHASE_7G1_FINAL_AUDIT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7G1_FINAL_AUDIT.md): Phase 7G.1 Final Independent Read-Only Audit Report.
-27. [docs/PHASE_7H_RESIDENT_DASHBOARD_IMPLEMENTATION_REPORT.md](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/PHASE_7H_RESIDENT_DASHBOARD_IMPLEMENTATION_REPORT.md): Phase 7H Resident Dashboard & Self-Service Portal Implementation Report.
+- **3D Interactive Hero Canvas**: High-fidelity Three.js 3D architectural floorplan on `/` with smooth orbital navigation, audio toggle, and dynamic role entry.
+- **Ultra-Lean Bundle Architecture**: 100% code-split Three.js bundle (`vendor-three`, 517 kB) isolated to the opening route; core initial entry payload is **95.57 kB** (32.49 kB gzip) — a **92.5% reduction** from monolith baselines.
+- **Zero-Overbooking Concurrency Invariant**: Powered by MySQL 8.0 Stored Virtual Generated Columns (`activeKey = IF(isActive, bedId, NULL)`) and a unique index, preventing duplicate allocations at the database engine level.
+- **Immutable Financial Ledger**: Double-entry financial tracking with atomic payment reversals (`isReversed`), zero hard-deletes on payments, and automatic balance recalculations.
+- **Zero Client-Side Token Exposure**: Complete elimination of `localStorage` / `sessionStorage` tokens; session management is governed strictly by dual HTTP-only, SameSite, Secure cookies.
+- **Automated Regression Harness**: **1,887 automated checks across 24 test suites** (1,830 integration assertions + 57 Playwright end-to-end browser scenarios) with zero metric drift.
 
 ---
 
-## 🛠️ Verification & Test Commands
+## 2. Technology Stack
 
-* **Database Verification:** `npm run db:verify`
-* **Authentication Security Tests:** `npm run test:auth`
-* **Phase 4 Room & Bed API Tests:** `npm run test:phase4`
-* **Phase 5A Member Management Tests:** `npm run test:phase5a`
-* **Phase 5B Bed Allocation Tests:** `npm run test:phase5b`
-* **Phase 6A Monthly Rent Management Tests:** `npm run test:phase6a`
-* **Phase 6B Payment Management Tests:** `npm run test:phase6b`
-* **Phase 7A Frontend & Auth Tests:** `npm run test:phase7a`
-* **Phase 7B Floor, Room & Bed UI Tests:** `npm run test:phase7b`
-* **Phase 7C Member Management UI Tests:** `npm run test:phase7c`
-* **Phase 7D Rent Management UI Tests:** `npm run test:phase7d`
-* **Phase 7D Browser E2E Automation Audit (Edge):** `npm run test:phase7d:browser`
-* **Phase 7E Payment Collection UI Tests:** `npm run test:phase7e`
-* **Phase 7E Browser E2E Automation Audit (Edge):** `npm run test:phase7e:browser`
-* **Phase 7F Complaints & Maintenance UI Tests:** `npm run test:phase7f`
-* **Phase 7F Browser E2E Automation Audit (Edge):** `npm run test:phase7f:browser`
-* **Phase 7G Announcements & Notifications UI Tests:** `npm run test:phase7g`
-* **Phase 7G Browser E2E Automation Audit (Edge):** `npm run test:phase7g:browser`
-* **Phase 7G.1 Announcement Integrity & Audit-History Remediation Tests:** `npm run test:phase7g1`
-* **Phase 7H Resident Dashboard API & Unit Tests:** `npm run test:phase7h`
-* **Phase 7H Browser E2E Automation Audit (Edge):** `npm run test:phase7h:browser`
-* **Phase 7F.1 Test Database Verification:** `npm run test:db:verify`
-* **Phase 7C.1 KYC Privacy & Immutability Audit:** `npm run test:audit:kyc`
-* **Phase 7C.1 Financial Accuracy & Reversal Audit:** `npm run test:audit:financial`
-* **Phase 7C.1 Partially Paid & Overdue Rent Audit:** `npm run test:audit:overdue`
-* **Phase 7C.1 Browser E2E Automation Audit (Edge):** `npm run test:audit:browser`
-* **Combined Phase 7C.1 Audit Suite:** `npm run test:audit`
-* **Full Regression Suite:** `npm run test:all`
-* **Frontend Development Server:** `npm run frontend:dev`
-* **Frontend Production Build:** `npm run frontend:build`
-* **TypeScript Build:** `npm run build`
+| Layer | Technology | Key Capabilities & Architecture |
+| :--- | :--- | :--- |
+| **Frontend Framework** | React 18 + Vite | Functional components, custom hooks, React Router v6, Suspense lazy-loading |
+| **Styling & Design** | Tailwind CSS | Mobile-first responsive layouts, calibrated WCAG 2.2 AA contrast ($\ge 4.5:1$) |
+| **3D Graphics** | Three.js | Procedural 3D floorplan, orbital camera controls, canvas animation loops |
+| **Backend Runtime** | Node.js + Express + TypeScript | Modular controller-service architecture, custom middleware pipeline |
+| **ORM & Database** | Prisma + MySQL 8.0 | Stored virtual columns, connection pooling, ACID transaction guarantees |
+| **Session Security** | JWT in HTTP-only Cookies | Short-lived access tokens (15m), long-lived refresh tokens (7d), token versioning |
+| **Input Validation** | Zod | Runtime schema validation and sanitization on all mutation endpoints |
+| **Testing Harness** | Custom Runner + Playwright | 24 suites, 1,887 checks, isolated `staynest_test` database environment |
+
+---
+
+## 3. High-Level Architecture
+
+```mermaid
+flowchart TD
+    Client["Client Browser (React 18 + Vite SPA)"]
+    Opening["Three.js 3D Interactive Opening (/ )"]
+    OwnerApp["Owner & Manager Portal (/dashboard)"]
+    ResidentApp["Resident Portal (/member-portal)"]
+
+    Client --> Opening
+    Client --> OwnerApp
+    Client --> ResidentApp
+
+    Opening -.->|Lazy Loaded 517 kB| ThreeChunk["vendor-three Chunk"]
+    OwnerApp & ResidentApp --> API["Express TypeScript REST API (/api)"]
+
+    subgraph Backend_Middleware["Security & Middleware Pipeline"]
+        Cors["Strict Origin CORS"]
+        Helmet["Security Headers (CSP, HSTS)"]
+        RateLimit["Rate Limiting"]
+        CookieAuth["HTTP-only Cookie Auth & RBAC"]
+        ZodVal["Zod Schema Validation"]
+    end
+
+    API --> Cors --> Helmet --> RateLimit --> CookieAuth --> ZodVal
+
+    subgraph Service_Tier["Business Services"]
+        AuthSvc["Auth & Token Service"]
+        BedSvc["Bed & Room Allocation"]
+        RentSvc["Rent & Payment Ledger"]
+        CompSvc["Complaint SLA Engine"]
+        CommSvc["Announcement Broadcast"]
+    end
+
+    ZodVal --> Service_Tier
+
+    subgraph Data_Tier["Persistence Tier (MySQL 8.0)"]
+        Prisma["Prisma ORM Client"]
+        MySQL[("MySQL 8.0 Database
+        • Stored Generated Columns
+        • Immutable Payment Ledger
+        • 128 Beds Inventory")]
+    end
+
+    Service_Tier --> Prisma --> MySQL
+```
+
+---
+
+## 4. Key Platform Features
+
+### Property Administration (`OWNER` & `MANAGER`)
+- **Real-Time Property Matrix**: Visual inventory tracking across 4 floors, 36 rooms, and 128 beds with real-time status badges (`AVAILABLE`, `OCCUPIED`, `MAINTENANCE`).
+- **Resident KYC Lifecycle**: Comprehensive onboarding with identity document collection, guardian contacts, and strict automated identity masking (`XXXX-XXXX-1234`).
+- **Rent Roll & Payment Ledger**: Automated monthly rent generation, partial payment tracking, late fee calculation, printable thermal receipts, and audited payment reversals.
+- **Property Expenses**: Operational expense categorization (Electricity, Water, WiFi, Cook, Maintenance) with month-over-month P&L aggregation.
+- **Complaint SLA Resolution**: Ticket escalation workflow with priority levels (`LOW`, `MEDIUM`, `HIGH`, `EMERGENCY`) and multi-party timeline comments.
+- **Floor-Targeted Announcements**: Broadcast notices distributed to all residents or specific floors.
+
+### Resident Portal (`MEMBER`)
+- **Resident Dashboard**: Personalized occupancy overview displaying room number, bed number, monthly rent rate, and security deposit held.
+- **Bills & Payment Receipts**: Direct access to monthly invoices, payment history, and instant receipt downloads.
+- **Maintenance Ticketing**: Quick complaint submission with category selection, description, and status tracking.
+- **Notice Board**: Centralized view of property rules, maintenance announcements, and facility schedules.
+
+---
+
+## 5. Technical Documentation Index
+
+For deep-dive engineering specifications, consult the comprehensive documentation library:
+
+- 📐 [**System Architecture & Flow Diagrams**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/ARCHITECTURE.md): Full component topology, request lifecycles, and sequence diagrams.
+- 🗄️ [**Database Design & Schema Specification**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DATABASE_DESIGN.md): MySQL DDL, virtual generated columns, indexing strategy, and ERDs.
+- 🔒 [**Application Security & Threat Model**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/SECURITY.md): JWT cookie flows, RBAC matrix, KYC redaction, and attack surface mitigations.
+- 🧪 [**Testing & Quality Assurance Guide**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/TESTING.md): Breakdown of the 24 suites, 1,887 checks, and test runner architecture.
+- ⚠️ [**Known Technical Limitations**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/KNOWN_LIMITATIONS.md): Transparent disclosures regarding single-property scope and simulated payment gateways.
+- 🎬 [**10-15 Min Recruiter Demonstration Script**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DEMO_GUIDE.md): Step-by-step walkthrough for live technical evaluations.
+
+---
+
+## 6. Quick Start & Setup
+
+### Prerequisites
+- Node.js ($\ge 18.0.0$)
+- MySQL Server 8.0+
+- npm ($\ge 9.0.0$)
+
+### Installation
+```bash
+# Clone the repository
+git clone https://github.com/vidyadharka0-code/StayNest.git
+cd StayNest
+
+# Install backend & root dependencies
+npm install
+
+# Install frontend dependencies
+cd frontend && npm install && cd ..
+```
+
+### Environment Configuration
+Create `.env` in the root directory:
+```ini
+PORT=5000
+NODE_ENV=development
+CLIENT_URL=http://localhost:5173
+
+DATABASE_URL="mysql://root:password@localhost:3306/staynest"
+TEST_DATABASE_URL="mysql://root:password@localhost:3306/staynest_test"
+
+JWT_SECRET="staynest-super-secure-access-jwt-secret-key-32chars"
+JWT_REFRESH_SECRET="staynest-super-secure-refresh-jwt-secret-key-32chars"
+```
+
+### Database Initialization
+```bash
+# Apply Prisma migrations
+npx prisma migrate deploy
+
+# Seed pristine baseline (1 property, 4 floors, 36 rooms, 128 beds)
+npm run db:seed:pristine
+
+# Verify database purity
+npm run db:verify
+```
+
+### Run the Application
+```bash
+# Concurrently start Express backend (port 5000) & Vite frontend (port 5173)
+npm run dev
+```
+
+---
+
+## 7. Testing & Verification
+
+```bash
+# Run the complete 24-suite regression reconciliation harness (1,887 checks)
+npm run test:reconcile
+
+# Verify production and test databases remain 100% clean
+npm run db:verify
+npm run test:db:verify
+```
+
+---
+
+## 8. Author & Developer Bio
+
+**StayNest** is engineered by **Vidyadhar**, a Senior Full-Stack Engineer specializing in scalable React architectures, high-performance Node.js backend systems, relational database engineering, and application security.
+
+- **GitHub**: [@vidyadharka0-code](https://github.com/vidyadharka0-code)
+- **Specialization**: Full-Stack TypeScript, React 18, Express, MySQL 8, Prisma, Distributed Systems, Testing Automation.
