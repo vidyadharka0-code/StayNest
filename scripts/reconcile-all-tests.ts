@@ -39,6 +39,7 @@ const suites: Array<{ script: string; name: string }> = [
   { script: "scripts/test-phase7c-financial.ts", name: "Phase 7C.1 Financial Verification" },
   { script: "scripts/test-partially-paid-overdue.ts", name: "Phase 7C.1 Overdue Rent Lifecycle" },
   { script: "scripts/test-phase7c-browser.ts", name: "Phase 7C.1 Playwright Browser Suite" },
+  { script: "scripts/test-member-onboarding.ts", name: "Member Onboarding & Password Recovery" },
 ];
 
 function extractCountFromOutput(output: string, scriptPath: string): { count: number; unit: "assertions" | "scenarios"; rawSummaryLine: string } {

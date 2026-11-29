@@ -12,6 +12,9 @@ import { NotFoundPage } from '../pages/NotFoundPage';
 
 // Route-level code splitting
 const OpeningPage = React.lazy(() => import('../pages/OpeningPage').then(m => ({ default: m.OpeningPage })));
+const MemberActivatePage = React.lazy(() => import('../pages/member/MemberActivatePage').then(m => ({ default: m.MemberActivatePage })));
+const MemberForgotPasswordPage = React.lazy(() => import('../pages/member/MemberForgotPasswordPage').then(m => ({ default: m.MemberForgotPasswordPage })));
+const MemberResetPasswordPage = React.lazy(() => import('../pages/member/MemberResetPasswordPage').then(m => ({ default: m.MemberResetPasswordPage })));
 const FloorsPage = React.lazy(() => import('../pages/FloorsPage').then(m => ({ default: m.FloorsPage })));
 const RoomDetailsPage = React.lazy(() => import('../pages/RoomDetailsPage').then(m => ({ default: m.RoomDetailsPage })));
 const MembersPage = React.lazy(() => import('../pages/MembersPage').then(m => ({ default: m.MembersPage })));
@@ -94,6 +97,36 @@ export const AppRoutes: React.FC = () => {
         element={
           <PublicRoute>
             <MemberLoginPage />
+          </PublicRoute>
+        }
+      />
+
+      {/* Public Route: Member Account Activation */}
+      <Route
+        path="/member/activate"
+        element={
+          <PublicRoute>
+            <MemberActivatePage />
+          </PublicRoute>
+        }
+      />
+
+      {/* Public Route: Member Forgot Password */}
+      <Route
+        path="/member/forgot-password"
+        element={
+          <PublicRoute>
+            <MemberForgotPasswordPage />
+          </PublicRoute>
+        }
+      />
+
+      {/* Public Route: Member Reset Password */}
+      <Route
+        path="/member/reset-password"
+        element={
+          <PublicRoute>
+            <MemberResetPasswordPage />
           </PublicRoute>
         }
       />

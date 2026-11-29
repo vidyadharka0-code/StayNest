@@ -38,8 +38,9 @@ erDiagram
 10. **`expenses`**: Property-level operational expenditures categorized by utility, municipal, maintenance, and administrative cost centers.
 11. **`complaints` & `complaint_updates`**: Resident service ticket ledger supporting timeline comments, status transitions (`OPEN`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`), and resolution audit logging.
 12. **`announcements`**: Broadcast communications targeting all residents or floor-isolated cohorts.
-13. **`users`**: Administrative staff and resident identity credentials, bcrypt password hashes, RBAC roles (`OWNER`, `MANAGER`, `MEMBER`), and token version control (`token_version`).
-14. **`notifications`**: Resident alert notifications linked to announcements, rent invoices, and complaints.
+13. **`users`**: Administrative staff and resident identity credentials, bcrypt password hashes, RBAC roles (`OWNER`, `MANAGER`, `MEMBER`), account status lifecycle (`PENDING_ACTIVATION`, `ACTIVE`, `SUSPENDED`, `DEACTIVATED`), unique foreign key link to `members(id)`, and token version control (`token_version`).
+14. **`account_tokens`**: Cryptographically secure, single-use activation and password recovery tokens stored exclusively as SHA-256 hashes (`token_hash`), with lifecycle tracking (`type`, `expires_at`, `used_at`, `revoked_at`).
+15. **`notifications`**: Resident alert notifications linked to announcements, rent invoices, and complaints.
 
 ---
 
@@ -160,6 +161,9 @@ In adherence to double-entry and financial ledger standards:
 | `rent_records` | `(status, due_date)` | Accelerates overdue billing notifications | Composite INDEX |
 | `payments` | `(payment_date)` | Speeds up financial revenue aggregation | INDEX B-Tree |
 | `complaints` | `(status, created_at)` | Accelerates SLA ticket filtering | Composite INDEX |
+| `account_tokens` | `(token_hash)` | Rapid lookups and single-use token verification | UNIQUE B-Tree |
+| `account_tokens` | `(user_id, type)` | Invalidation of prior tokens upon resend/reset | Composite INDEX |
+| `users` | `(member_id)` | Strict 1-to-1 resident identity linkage | UNIQUE B-Tree |
 
 ---
 

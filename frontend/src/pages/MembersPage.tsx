@@ -10,6 +10,7 @@ import { MemberTable } from '../components/members/MemberTable';
 import { MemberSearch } from '../components/members/MemberSearch';
 import { MemberFilters } from '../components/members/MemberFilters';
 import { MemberStatusDialog } from '../components/members/MemberStatusDialog';
+import { MemberAccountDialog } from '../components/members/MemberAccountDialog';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorState } from '../components/common/ErrorState';
 import { EmptyState } from '../components/common/EmptyState';
@@ -51,6 +52,10 @@ export const MembersPage: React.FC = () => {
   const [selectedMemberForStatus, setSelectedMemberForStatus] = useState<MemberListItemDto | null>(null);
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Account management dialog state
+  const [selectedMemberForAccount, setSelectedMemberForAccount] = useState<MemberListItemDto | null>(null);
+  const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
 
   // Fetch summary stats across entire directory
   const fetchStats = useCallback(async () => {
@@ -299,6 +304,10 @@ export const MembersPage: React.FC = () => {
           pageSize={pageSize}
           onPageChange={(page) => setCurrentPage(page)}
           onStatusChangeClick={handleStatusChangeClick}
+          onAccountClick={(member) => {
+            setSelectedMemberForAccount(member);
+            setIsAccountDialogOpen(true);
+          }}
         />
       )}
 
@@ -312,6 +321,23 @@ export const MembersPage: React.FC = () => {
           }}
           member={selectedMemberForStatus}
           onSuccess={handleStatusSuccess}
+        />
+      )}
+
+      {/* Account Lifecycle Dialog */}
+      {selectedMemberForAccount && (
+        <MemberAccountDialog
+          isOpen={isAccountDialogOpen}
+          member={selectedMemberForAccount}
+          onClose={() => {
+            setIsAccountDialogOpen(false);
+            setSelectedMemberForAccount(null);
+          }}
+          onSuccess={(msg) => {
+            setToastMessage(msg);
+            fetchMembers();
+            setTimeout(() => setToastMessage(null), 5000);
+          }}
         />
       )}
     </div>

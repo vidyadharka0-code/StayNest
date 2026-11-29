@@ -2,8 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { memberService } from '../services/member.service';
 import { MemberProfileDto } from '../types/member.types';
-import { MemberStatusBadge, OccupancyBadge } from '../components/members/MemberStatusBadge';
+import { MemberStatusBadge, OccupancyBadge, AccountStatusBadge } from '../components/members/MemberStatusBadge';
 import { MemberStatusDialog } from '../components/members/MemberStatusDialog';
+import { MemberAccountDialog } from '../components/members/MemberAccountDialog';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorState } from '../components/common/ErrorState';
 import { 
@@ -37,6 +38,7 @@ export const MemberProfilePage: React.FC = () => {
 
   // Status dialog
   const [isStatusDialogOpen, setIsStatusDialogOpen] = useState(false);
+  const [isAccountDialogOpen, setIsAccountDialogOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const fetchProfile = async () => {
@@ -365,6 +367,46 @@ export const MemberProfilePage: React.FC = () => {
 
         {/* Right Column (1 Col): KYC & Emergency Contacts */}
         <div className="space-y-6">
+          {/* Resident Portal Account Card */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-sky-600" />
+                <h2 className="text-sm font-bold text-slate-900">Portal Account</h2>
+              </div>
+              <AccountStatusBadge status={member.accountStatus} size="sm" />
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">Resident Email</span>
+                <span className="font-bold text-slate-800 text-sm break-all">
+                  {member.email || <span className="text-slate-400 italic">No email registered</span>}
+                </span>
+              </div>
+              <div>
+                <span className="text-[11px] text-slate-400 block font-medium">Access Status</span>
+                <p className="text-slate-600 mt-0.5">
+                  {member.accountStatus === 'ACTIVE'
+                    ? 'Resident is active and can access the member dashboard.'
+                    : member.accountStatus === 'PENDING_ACTIVATION'
+                    ? 'Activation email sent. Waiting for resident password setup.'
+                    : member.accountStatus === 'SUSPENDED'
+                    ? 'Account access is temporarily suspended.'
+                    : 'No self-service account created yet.'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsAccountDialogOpen(true)}
+                className="w-full inline-flex items-center justify-center gap-2 py-2 px-3 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition-colors mt-2"
+              >
+                <span>Manage Portal Account</span>
+              </button>
+            </div>
+          </div>
+
           {/* KYC Details Card */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
@@ -514,6 +556,20 @@ export const MemberProfilePage: React.FC = () => {
         member={member}
         onSuccess={handleStatusSuccess}
       />
+
+      {/* Account Lifecycle Dialog */}
+      {isAccountDialogOpen && member && (
+        <MemberAccountDialog
+          isOpen={isAccountDialogOpen}
+          member={member as any}
+          onClose={() => setIsAccountDialogOpen(false)}
+          onSuccess={(msg) => {
+            setToastMessage(msg);
+            fetchProfile();
+            setTimeout(() => setToastMessage(null), 5000);
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -114,9 +114,17 @@ export const MemberLoginPage: React.FC = () => {
 
             {/* Password Field */}
             <div>
-              <label htmlFor="member-password" className="block text-sm font-semibold text-slate-200 mb-1.5">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="member-password" className="block text-sm font-semibold text-slate-200">
+                  Password
+                </label>
+                <Link
+                  to="/member/forgot-password"
+                  className="text-xs font-medium text-sky-400 hover:text-sky-300 transition-colors"
+                >
+                  Forgot Password?
+                </Link>
+              </div>
               <div className="relative rounded-lg shadow-xs">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                   <Lock className="w-4 h-4" />

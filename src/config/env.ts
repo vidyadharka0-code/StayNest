@@ -26,6 +26,12 @@ const envSchema = z.object({
     .default(INSECURE_DEFAULT_SECRET),
   JWT_EXPIRES_IN: z.string().default("7d"),
   COOKIE_NAME: z.string().default("staynest_token"),
+  APP_BASE_URL: z.string().default(process.env.CLIENT_URL || "http://localhost:5173"),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().optional().default(587),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().default("StayNest Operations <no-reply@staynest.com>"),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

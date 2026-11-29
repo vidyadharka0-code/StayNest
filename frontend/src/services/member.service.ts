@@ -64,4 +64,32 @@ export const memberService = {
     const res = await api.get(`/members/${memberId}/payments`);
     return res.data;
   },
+
+  async sendInvitation(memberId: number): Promise<ApiResponse<any>> {
+    const res = await api.post<ApiResponse<any>>(`/members/${memberId}/invitation`);
+    return res.data;
+  },
+
+  async resendInvitation(memberId: number): Promise<ApiResponse<any>> {
+    const res = await api.post<ApiResponse<any>>(`/members/${memberId}/invitation/resend`);
+    return res.data;
+  },
+
+  async revokeInvitation(memberId: number): Promise<ApiResponse<any>> {
+    const res = await api.delete<ApiResponse<any>>(`/members/${memberId}/invitation`);
+    return res.data;
+  },
+
+  async getAccountStatus(memberId: number): Promise<ApiResponse<any>> {
+    const res = await api.get<ApiResponse<any>>(`/members/${memberId}/account-status`);
+    return res.data;
+  },
+
+  async updateAccountStatus(
+    memberId: number,
+    action: 'SUSPEND' | 'REACTIVATE'
+  ): Promise<ApiResponse<any>> {
+    const res = await api.patch<ApiResponse<any>>(`/members/${memberId}/account-status`, { action });
+    return res.data;
+  },
 };

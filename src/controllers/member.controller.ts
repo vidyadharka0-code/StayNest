@@ -6,6 +6,12 @@ import {
   updateMember,
   updateMemberStatus,
 } from "../services/member.service.js";
+import {
+  sendMemberInvitation,
+  revokeMemberInvitation,
+  getMemberAccountStatus,
+  updateMemberAccountStatus,
+} from "../services/accountActivation.service.js";
 import { sendSuccess } from "../utils/response.js";
 import { MemberStatus } from "@prisma/client";
 
@@ -54,6 +60,56 @@ export async function patchMemberStatus(req: Request, res: Response, next: NextF
     const status = req.body.status as MemberStatus;
     const member = await updateMemberStatus(memberId, status);
     sendSuccess(res, { member }, `Member status updated to ${status} successfully`, 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function sendInvitation(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const memberId = Number(req.params.memberId);
+    const result = await sendMemberInvitation(memberId, { actorUserId: req.user!.id });
+    sendSuccess(res, result, "Activation invitation sent successfully", 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function resendInvitation(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const memberId = Number(req.params.memberId);
+    const result = await sendMemberInvitation(memberId, { resend: true, actorUserId: req.user!.id });
+    sendSuccess(res, result, "Activation invitation resent successfully", 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function revokeInvitation(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const memberId = Number(req.params.memberId);
+    const result = await revokeMemberInvitation(memberId);
+    sendSuccess(res, result, result.message, 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getAccountStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const memberId = Number(req.params.memberId);
+    const result = await getMemberAccountStatus(memberId);
+    sendSuccess(res, result, "Member account status retrieved successfully", 200);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function patchAccountStatus(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const memberId = Number(req.params.memberId);
+    const result = await updateMemberAccountStatus(memberId, req.body.action, req.user!.id);
+    sendSuccess(res, result, result.message, 200);
   } catch (error) {
     next(error);
   }

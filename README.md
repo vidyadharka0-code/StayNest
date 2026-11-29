@@ -24,8 +24,9 @@
 - **Zero Client-Side Token Exposure**: Complete elimination of `localStorage` / `sessionStorage` tokens; session management is governed strictly by a single HTTP-only, SameSite, Secure cookie with database-backed `tokenVersion` invalidation.
 - **Operational Owner Dashboard**: Complete removal of development readiness metrics, replaced with an institutional property-management operations center featuring 8 live KPI cards, visual occupancy progress bar, room type breakdown, monthly financial reconciliation, recent payments ledger, and maintenance triage.
 - **Dedicated Resident Portal & Dual Authentication**: Distinct Owner Login (`/login`) and Member Login (`/member/login`) with role rejection guards, paired with an 8-module self-service Resident Portal (Dashboard, Accommodation, Rent Ledger, Payments & Thermal Receipts, Complaints Submission & Timeline, Announcements, Notifications, and Profile with masked KYC).
+- **Member Onboarding & Cryptographic Lifecycle**: Automated resident account provisioning upon registration, single-use activation tokens stored exclusively as SHA-256 hashes (24h expiry), live password strength indicators on `/member/activate`, anti-enumeration password recovery on `/member/forgot-password`, server-side `tokenVersion` session invalidation, and Owner administrative controls (resend, revoke, suspend, reactivate).
 - **Member-Driven Maintenance Workflow**: Maintenance tickets are exclusively registered by residents via the self-service portal, while the Owner interface serves as an investigation and resolution desk.
-- **Automated Regression Harness**: **1,894 automated checks across 24 test suites** (1,837 integration assertions + 57 Playwright end-to-end browser scenarios) with zero metric drift.
+- **Automated Regression Harness**: **2,004 automated checks across 25 test suites** (1,947 integration assertions + 57 Playwright end-to-end browser scenarios) with zero metric drift.
 
 ---
 
@@ -40,7 +41,7 @@
 | **ORM & Database** | Prisma + MySQL 8.0 | Stored virtual columns, connection pooling, ACID transaction guarantees |
 | **Session Security** | JWT in HTTP-only Cookie | Single HTTP-only cookie (`staynest_token`), server-side `tokenVersion` invalidation |
 | **Input Validation** | Zod | Runtime schema validation and sanitization on all mutation endpoints |
-| **Testing Harness** | Custom Runner + Playwright | 24 suites, 1,894 checks, isolated `staynest_test` database environment |
+| **Testing Harness** | Custom Runner + Playwright | 25 suites, 2,004 checks, isolated `staynest_test` database environment |
 
 ---
 
@@ -123,7 +124,7 @@ For deep-dive engineering specifications, consult the comprehensive documentatio
 - 📐 [**System Architecture & Flow Diagrams**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/ARCHITECTURE.md): Full component topology, request lifecycles, and sequence diagrams.
 - 🗄️ [**Database Design & Schema Specification**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DATABASE_DESIGN.md): MySQL DDL, virtual generated columns, indexing strategy, and ERDs.
 - 🔒 [**Application Security & Threat Model**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/SECURITY.md): JWT cookie flows, RBAC matrix, KYC redaction, and attack surface mitigations.
-- 🧪 [**Testing & Quality Assurance Guide**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/TESTING.md): Breakdown of the 24 suites, 1,894 checks, and test runner architecture.
+- 🧪 [**Testing & Quality Assurance Guide**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/TESTING.md): Breakdown of the 25 suites, 2,004 checks, and test runner architecture.
 - ⚠️ [**Known Technical Limitations**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/KNOWN_LIMITATIONS.md): Transparent disclosures regarding single-property scope and simulated payment gateways.
 - 🎬 [**10-15 Min Recruiter Demonstration Script**](file:///c:/Users/vidya/Downloads/pg%20management%20system/docs/DEMO_GUIDE.md): Step-by-step walkthrough for live technical evaluations.
 
@@ -186,7 +187,7 @@ npm run dev
 ## 7. Testing & Verification
 
 ```bash
-# Run the complete 24-suite regression reconciliation harness (1,894 checks)
+# Run the complete 25-suite regression reconciliation harness (2,004 checks)
 npm run test:reconcile
 
 # Verify production and test databases remain 100% clean

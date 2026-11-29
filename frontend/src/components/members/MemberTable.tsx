@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MemberListItemDto } from '../../types/member.types';
-import { MemberStatusBadge, OccupancyBadge } from './MemberStatusBadge';
+import { MemberStatusBadge, OccupancyBadge, AccountStatusBadge } from './MemberStatusBadge';
 import { 
   Eye, 
   Edit3, 
@@ -12,7 +12,8 @@ import {
   DoorOpen, 
   Bed, 
   Phone, 
-  Mail 
+  Mail,
+  KeyRound
 } from 'lucide-react';
 
 interface MemberTableProps {
@@ -23,6 +24,7 @@ interface MemberTableProps {
   pageSize: number;
   onPageChange: (newPage: number) => void;
   onStatusChangeClick: (member: MemberListItemDto) => void;
+  onAccountClick?: (member: MemberListItemDto) => void;
 }
 
 export const MemberTable: React.FC<MemberTableProps> = ({
@@ -33,6 +35,7 @@ export const MemberTable: React.FC<MemberTableProps> = ({
   pageSize,
   onPageChange,
   onStatusChangeClick,
+  onAccountClick,
 }) => {
   const navigate = useNavigate();
 
@@ -54,6 +57,7 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                 <th className="py-3 px-4">Room & Bed</th>
                 <th className="py-3 px-4">Monthly Rent</th>
                 <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Portal Account</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -137,12 +141,25 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                       <MemberStatusBadge status={member.status} size="sm" />
                     </td>
 
+                    {/* Portal Account Status */}
+                    <td className="py-3.5 px-4">
+                      <AccountStatusBadge status={member.accountStatus} size="sm" />
+                    </td>
+
                     {/* Action buttons */}
                     <td
                       className="py-3.5 px-4 text-right"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onAccountClick?.(member)}
+                          title="Manage Portal Account"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+                        >
+                          <KeyRound className="w-4 h-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => navigate(`/members/${member.id}`)}
@@ -208,8 +225,11 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1">
-                  <MemberStatusBadge status={member.status} size="sm" />
-                  <OccupancyBadge isAssigned={isAssigned} size="sm" />
+                  <div className="flex items-center gap-1.5">
+                    <MemberStatusBadge status={member.status} size="sm" />
+                    <OccupancyBadge isAssigned={isAssigned} size="sm" />
+                  </div>
+                  <AccountStatusBadge status={member.accountStatus} size="sm" />
                 </div>
               </div>
 
@@ -245,6 +265,13 @@ export const MemberTable: React.FC<MemberTableProps> = ({
                   )}
                 </div>
                 <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onAccountClick?.(member)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-semibold text-sky-600 bg-sky-50 hover:bg-sky-100"
+                  >
+                    Account
+                  </button>
                   <button
                     type="button"
                     onClick={() => navigate(`/members/${member.id}`)}

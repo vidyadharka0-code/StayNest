@@ -12,7 +12,8 @@ Welcome to the **StayNest PG Management System** demonstration walkthrough. This
 - Zero-overbooking MySQL 8.0 stored virtual generated columns (`active_bed_id`, `active_member_id`)
 - Immutable financial ledger with atomic payment reversals and pessimistic row locking
 - Zero client-side token exposure (Single secure HTTP-only cookie with `tokenVersion` invalidation)
-- 24 regression suites with 1,894 passing verifications
+- Automated cryptographic member onboarding & password recovery workflow with anti-enumeration guards
+- 25 regression suites with 1,976 passing verifications (1,919 integration assertions + 57 Playwright end-to-end browser scenarios)
 
 ---
 
@@ -89,7 +90,7 @@ npm run dev
 
 ---
 
-### Phase 4: Resident Onboarding & KYC Redaction (2 Minutes)
+### Phase 4: Resident Onboarding & Account Activation Workflow (3 Minutes)
 1. Navigate to **Members** (`/members`) $\rightarrow$ Click **"Register New Resident"**.
 2. Enter resident details:
    - Full Name: `Aarav Mehta`
@@ -98,9 +99,21 @@ npm run dev
    - KYC Document: `Aadhaar Card`
    - Aadhaar Number: `5566-7788-9900`
 3. Click **Save Resident**.
-4. **Observe KYC Redaction**:
-   - The member record displays `Aadhaar: XXXXXXXX9900`.
-   - Shoulder-surfing protection is strictly enforced.
+4. **Observe Automated Onboarding & Status Management**:
+   - The member is created and automatically provisioned with a portal user in `PENDING_ACTIVATION` state.
+   - A single-use 24-hour activation link is dispatched via email (captured in dev/test preview).
+   - In the Member Directory (`/members`), notice the **Portal Account** column displaying the `Pending Activation` badge.
+   - Click the **Manage Portal Account** key icon to inspect lifecycle options: *Resend Invitation*, *Revoke Link*, and invitation timestamps.
+5. **Demonstrate Resident Account Activation**:
+   - Open the activation link `/member/activate?token=...`.
+   - Observe resident name, masked email (`aa***a@example.com`), live password complexity indicators (8+ chars, uppercase, lowercase, number, special char), and confirm password match verification.
+   - Set password and click **"Activate Account & Continue"**.
+   - Notice the single-use token is consumed in an atomic transaction and the user transitions to `ACTIVE`. Attempting to refresh or reuse the link is immediately rejected with `TOKEN_ALREADY_USED`.
+6. **Demonstrate Password Recovery & Session Revocation**:
+   - Navigate to `/member/login` $\rightarrow$ Click **"Forgot Password?"**.
+   - Submit `aarav.mehta@example.com` $\rightarrow$ Observe anti-enumeration generic confirmation alert.
+   - Open the 30-minute single-use reset link `/member/reset-password?token=...` $\rightarrow$ Enter new password.
+   - Observe that `tokenVersion` increments, immediately invalidating any previous login sessions across all devices.
 
 ---
 

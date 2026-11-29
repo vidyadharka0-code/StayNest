@@ -1,5 +1,21 @@
 export type MemberStatus = 'ACTIVE' | 'INACTIVE';
 
+export type AccountStatus = 'PENDING_ACTIVATION' | 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+
+export interface MemberAccountStatusDto {
+  memberId: number;
+  hasAccount: boolean;
+  accountStatus: AccountStatus | 'UNREGISTERED';
+  isActive: boolean;
+  email: string | null;
+  invitationSentAt: string | null;
+  invitationExpiresAt: string | null;
+  isInvited: boolean;
+  canResend: boolean;
+  canSuspend: boolean;
+  canReactivate: boolean;
+}
+
 export type IdProofType =
   | 'Aadhaar'
   | 'PAN'
@@ -44,6 +60,8 @@ export interface MemberListItemDto {
   status: MemberStatus;
   createdAt: string;
   currentAssignment: ActiveAssignmentDto | null;
+  accountStatus?: AccountStatus | string | null;
+  userId?: number | null;
 }
 
 export interface MemberProfileDto {
@@ -59,6 +77,9 @@ export interface MemberProfileDto {
   status: MemberStatus;
   createdAt: string;
   updatedAt: string;
+  accountStatus?: AccountStatus | string | null;
+  userId?: number | null;
+  devPreviewUrl?: string;
   currentAssignment: ActiveAssignmentDto | null;
   assignmentHistory: AssignmentHistoryItem[];
 }

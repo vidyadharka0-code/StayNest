@@ -1,16 +1,7 @@
 import { UserRole } from "@prisma/client";
+import { AccountStatus, AuthenticatedUser } from "./auth.types.js";
 
-export interface AuthenticatedUser {
-  id: number;
-  name: string;
-  email: string;
-  phone: string;
-  role: UserRole;
-  isActive: boolean;
-  tokenVersion: number;
-  createdAt: Date;
-  updatedAt: Date;
-}
+export { AccountStatus, AuthenticatedUser };
 
 declare global {
   namespace Express {

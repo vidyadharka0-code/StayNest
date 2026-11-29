@@ -6,6 +6,11 @@ import {
   getMember,
   patchMember,
   patchMemberStatus,
+  sendInvitation,
+  resendInvitation,
+  revokeInvitation,
+  getAccountStatus,
+  patchAccountStatus,
 } from "../controllers/member.controller.js";
 import { getMemberPayments } from "../controllers/payment.controller.js";
 import { authenticate, requireRole } from "../middleware/auth.middleware.js";
@@ -17,6 +22,7 @@ import {
   memberIdParamSchema,
   listMembersQuerySchema,
 } from "../validators/member.validators.js";
+import { memberAccountStatusActionSchema } from "../validators/auth.validators.js";
 
 const router = Router();
 
@@ -28,6 +34,41 @@ router.post("/", validateRequest({ body: createMemberSchema }), createMember);
 
 // GET /api/members - Paginated listing with search, filtering, and sorting
 router.get("/", validateRequest({ query: listMembersQuerySchema }), listMembers);
+
+// Member Account Invitation & Lifecycle Management (OWNER role)
+router.post(
+  "/:memberId/invitation",
+  validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
+  sendInvitation
+);
+
+router.post(
+  "/:memberId/invitation/resend",
+  validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
+  resendInvitation
+);
+
+router.delete(
+  "/:memberId/invitation",
+  validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
+  revokeInvitation
+);
+
+router.get(
+  "/:memberId/account-status",
+  validateRequest({ params: memberIdParamSchema, paramStatusCode: 404 }),
+  getAccountStatus
+);
+
+router.patch(
+  "/:memberId/account-status",
+  validateRequest({
+    params: memberIdParamSchema,
+    body: memberAccountStatusActionSchema,
+    paramStatusCode: 404,
+  }),
+  patchAccountStatus
+);
 
 // GET /api/members/:memberId - Detailed profile with assignment history
 router.get(

@@ -85,13 +85,14 @@ The following table reflects the exact programmatic emission verified by `npm ru
 | **22** | Phase 7C.1 Financial Verification | `scripts/test-phase7c-financial.ts` | **37** | assertions | 0 | `staynest_test` | ✅ PASS |
 | **23** | Phase 7C.1 Overdue Rent Lifecycle | `scripts/test-partially-paid-overdue.ts` | **46** | assertions | 0 | `staynest_test` | ✅ PASS |
 | **24** | Phase 7C.1 Playwright Browser Suite | `scripts/test-phase7c-browser.ts` | **10** | scenarios | 0 | `staynest_test` | ✅ PASS |
-| **TOTAL** | **24 Suites** | — | **1,887** | **1,830 assertions + 57 scenarios** | **0** | — | **✅ 100% PASS** |
+| **25** | Member Onboarding & Password Recovery | `scripts/test-member-onboarding.ts` | **82** | assertions | 0 | `staynest_test` | ✅ PASS |
+| **TOTAL** | **25 Suites** | — | **2,004** | **1,947 assertions + 57 scenarios** | **0** | — | **✅ 100% PASS** |
 
 ---
 
 ## 5. Execution Commands
 
-### Run Full Regression Suite (1,887 Checks)
+### Run Full Regression Suite (2,004 Checks)
 ```bash
 npm run test:reconcile
 ```

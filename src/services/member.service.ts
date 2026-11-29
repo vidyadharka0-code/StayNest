@@ -6,6 +6,7 @@ import {
   UpdateMemberInput,
   ListMembersQuery,
 } from "../validators/member.validators.js";
+import { sendMemberInvitation } from "./accountActivation.service.js";
 
 export function normalizePhone(phone: string): string {
   const cleaned = phone.replace(/[\s\-\(\)]/g, "");
@@ -52,6 +53,8 @@ export interface MemberListItemDto {
   status: MemberStatus;
   createdAt: string;
   currentAssignment: ActiveAssignmentDto | null;
+  accountStatus?: string | null;
+  userId?: number | null;
 }
 
 export interface MemberProfileDto {
@@ -67,6 +70,9 @@ export interface MemberProfileDto {
   status: MemberStatus;
   createdAt: string;
   updatedAt: string;
+  accountStatus?: string | null;
+  userId?: number | null;
+  devPreviewUrl?: string;
   currentAssignment: (ActiveAssignmentDto & {
     securityDeposit: number;
     rentDueDay: number;
@@ -132,6 +138,16 @@ export async function registerMember(data: CreateMemberInput): Promise<Omit<Memb
     },
   });
 
+  // 4. Automatically provision user account and dispatch activation invitation if email exists
+  let invitationResult: any = null;
+  if (member.email) {
+    try {
+      invitationResult = await sendMemberInvitation(member.id);
+    } catch (err) {
+      console.warn(`[registerMember] Could not automatically send invitation for member ${member.id}:`, err);
+    }
+  }
+
   return {
     id: member.id,
     fullName: member.fullName,
@@ -143,6 +159,8 @@ export async function registerMember(data: CreateMemberInput): Promise<Omit<Memb
     emergencyContactRelation: member.emergencyContactRelation,
     emergencyContactPhone: member.emergencyContactPhone,
     status: member.status,
+    accountStatus: invitationResult ? "PENDING_ACTIVATION" : null,
+    devPreviewUrl: invitationResult?.devPreviewUrl,
     createdAt: member.createdAt.toISOString(),
     updatedAt: member.updatedAt.toISOString(),
     currentAssignment: null,
@@ -198,6 +216,12 @@ export async function getMembersList(query: ListMembersQuery): Promise<{
       take: limit,
       orderBy,
       include: {
+        user: {
+          select: {
+            id: true,
+            accountStatus: true,
+          },
+        },
         assignments: {
           where: { status: AssignmentStatus.ACTIVE },
           include: {
@@ -239,6 +263,8 @@ export async function getMembersList(query: ListMembersQuery): Promise<{
       phone: m.phone,
       email: m.email,
       status: m.status,
+      accountStatus: m.user?.accountStatus ?? null,
+      userId: m.user?.id ?? null,
       createdAt: m.createdAt.toISOString(),
       currentAssignment,
     };
@@ -257,6 +283,12 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfileD
   const member = await prisma.member.findUnique({
     where: { id: memberId },
     include: {
+      user: {
+        select: {
+          id: true,
+          accountStatus: true,
+        },
+      },
       assignments: {
         orderBy: { startDate: "desc" },
         include: {
@@ -321,6 +353,8 @@ export async function getMemberProfile(memberId: number): Promise<MemberProfileD
     emergencyContactRelation: member.emergencyContactRelation,
     emergencyContactPhone: member.emergencyContactPhone,
     status: member.status,
+    accountStatus: member.user?.accountStatus ?? null,
+    userId: member.user?.id ?? null,
     createdAt: member.createdAt.toISOString(),
     updatedAt: member.updatedAt.toISOString(),
     currentAssignment,
@@ -419,6 +453,14 @@ export async function updateMember(
       ...(data.emergencyContactRelation ? { emergencyContactRelation: data.emergencyContactRelation.trim() } : {}),
       ...(data.emergencyContactPhone ? { emergencyContactPhone: normalizePhone(data.emergencyContactPhone) } : {}),
     },
+    include: {
+      user: {
+        select: {
+          id: true,
+          accountStatus: true,
+        },
+      },
+    },
   });
 
   const active = member.assignments[0];
@@ -451,6 +493,8 @@ export async function updateMember(
     emergencyContactRelation: updated.emergencyContactRelation,
     emergencyContactPhone: updated.emergencyContactPhone,
     status: updated.status,
+    accountStatus: updated.user?.accountStatus ?? null,
+    userId: updated.user?.id ?? null,
     createdAt: updated.createdAt.toISOString(),
     updatedAt: updated.updatedAt.toISOString(),
     currentAssignment,

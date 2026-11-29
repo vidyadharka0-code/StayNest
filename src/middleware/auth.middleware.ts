@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { UserRole } from "@prisma/client";
+import { AccountStatus, AuthenticatedUser } from "../types/auth.types.js";
 import { verifyToken, AuthTokenPayload } from "../utils/token.js";
 import { prisma } from "../config/prisma.js";
 import { AppError } from "../utils/appError.js";
@@ -33,8 +34,8 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       throw new AppError("Invalid or malformed session token. Please log in again.", 401, undefined, "TOKEN_INVALID");
     }
 
-    // 4. Check if user still exists in database and retrieve active status & token_version
-    const user = await prisma.user.findUnique({
+    // 4. Check if user still exists in database and retrieve active status, accountStatus & token_version
+    const user = (await prisma.user.findUnique({
       where: { id: payload.userId },
       select: {
         id: true,
@@ -43,19 +44,41 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
         phone: true,
         role: true,
         isActive: true,
+        accountStatus: true,
         tokenVersion: true,
         createdAt: true,
         updatedAt: true,
-      },
-    });
+      } as any,
+    })) as AuthenticatedUser | null;
 
     if (!user) {
       throw new AppError("User account belonging to this token no longer exists.", 401, undefined, "USER_NOT_FOUND");
     }
 
-    // 5. Prevent inactive users from accessing protected resources
-    if (!user.isActive) {
-      throw new AppError("Your account is currently inactive. Please contact the PG administrator.", 403, undefined, "ACCOUNT_INACTIVE");
+    // 5. Prevent inactive, pending, or suspended users from accessing protected resources
+    if (user.accountStatus === AccountStatus.PENDING_ACTIVATION) {
+      throw new AppError(
+        "Your account is pending activation. Please check your email to complete activation.",
+        403,
+        undefined,
+        "ACCOUNT_PENDING_ACTIVATION"
+      );
+    }
+    if (user.accountStatus === AccountStatus.SUSPENDED) {
+      throw new AppError(
+        "Your account has been suspended by the PG administration. Please contact the office.",
+        403,
+        undefined,
+        "ACCOUNT_SUSPENDED"
+      );
+    }
+    if (!user.isActive || user.accountStatus === AccountStatus.DEACTIVATED) {
+      throw new AppError(
+        "Your account is currently inactive. Please contact the PG administrator.",
+        403,
+        undefined,
+        "ACCOUNT_INACTIVE"
+      );
     }
 
     // 6. Verify Session Version: reject revoked tokens (from logout or password change)

@@ -119,7 +119,30 @@ The backend utilizes `helmet` to inject industry-standard security headers:
 
 ---
 
-## 6. Transparent Disclosure of Known Security Limitations
+## 6. Member Account Onboarding & Password Recovery Security
+
+### 6.1 Cryptographic Token Architecture
+- **Entropy & Generation**: Tokens are generated via `crypto.randomBytes(32).toString("hex")`, producing 64-character high-entropy hex strings (256 bits of cryptographic entropy).
+- **Hashed-at-Rest Storage**: Plaintext tokens are NEVER stored in the database. Only their SHA-256 digests (`crypto.createHash("sha256").update(token).digest("hex")`) are stored in the `account_tokens` table. In the event of an unauthorized database dump, raw tokens cannot be recovered or used.
+- **Single-Use Enforcement**: Tokens record `used_at` timestamps upon successful consumption inside an ACID transaction. Any subsequent attempt to reuse a consumed token is rejected with HTTP 400 `TOKEN_ALREADY_USED`.
+- **Granular Expirations**:
+  - Activation Tokens: strictly expire after **24 hours**.
+  - Password Reset Tokens: strictly expire after **30 minutes**.
+- **Automatic Invalidation of Prior Tokens**: When a new invitation is sent or resent, or a new password reset is requested, all prior unused tokens of that type for the user are transactionally marked `revoked_at = NOW()`.
+
+### 6.2 Anti-Enumeration Protections
+- **Generic Responses**: The password recovery endpoint (`POST /api/auth/member/forgot-password`) always returns an identical generic response:
+  > *"If an eligible account exists for this email, password reset instructions will be sent."*
+- **Role Isolation**: Only active accounts with `role: "MEMBER"` can receive password reset tokens. Administrative `OWNER` accounts cannot use member password recovery endpoints.
+- **Timing Defense**: Requests for non-existent users undergo identical execution paths to prevent side-channel timing analysis.
+
+### 6.3 Server-Side Session Revocation on Recovery & Suspension
+- **Instant Revocation on Password Reset**: Upon successful password reset, the user's `tokenVersion` is automatically incremented in MySQL. All active JWT sessions across all devices and browsers are immediately revoked (HTTP 401 `SESSION_REVOKED`).
+- **Instant Revocation on Suspension**: When an owner suspends a member account, `tokenVersion` is incremented and `isActive` is set to `false`. Any ongoing session is terminated on the next API call, and login attempts are blocked with HTTP 403 `ACCOUNT_SUSPENDED`.
+
+---
+
+## 7. Transparent Disclosure of Known Security Limitations
 
 In the interest of rigorous engineering integrity and portfolio transparency, the following design boundaries are documented:
 

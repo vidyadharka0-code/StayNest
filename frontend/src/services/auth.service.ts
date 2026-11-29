@@ -49,4 +49,104 @@ export const authService = {
     }
     return user;
   },
+
+  /**
+   * Validate activation token
+   */
+  async validateActivationToken(token: string): Promise<{
+    valid: boolean;
+    email: string;
+    maskedEmail: string;
+    fullName: string;
+  }> {
+    const response = await api.get<ApiResponse<{
+      valid: boolean;
+      email: string;
+      maskedEmail: string;
+      fullName: string;
+    }>>(`/auth/member/activation-status?token=${encodeURIComponent(token)}`);
+    const data = response.data.data;
+    if (!data) {
+      throw new Error("Invalid response received from server.");
+    }
+    return data;
+  },
+
+  /**
+   * Activate member account with permanent password
+   */
+  async activateMember(input: {
+    token: string;
+    password: string;
+    confirmPassword: string;
+  }): Promise<{ user: User }> {
+    const response = await api.post<ApiResponse<{ user: User }>>(
+      "/auth/member/activate",
+      input
+    );
+    const data = response.data.data;
+    if (!data) {
+      throw new Error("Invalid response received from activation endpoint.");
+    }
+    return data;
+  },
+
+  /**
+   * Request password reset instructions (anti-enumeration)
+   */
+  async requestPasswordReset(email: string): Promise<{
+    success: boolean;
+    message: string;
+    devPreviewUrl?: string;
+  }> {
+    const response = await api.post<ApiResponse<{
+      success: boolean;
+      message: string;
+      devPreviewUrl?: string;
+    }>>("/auth/member/forgot-password", { email });
+    const data = response.data.data;
+    if (!data) {
+      throw new Error("Invalid response received from password reset endpoint.");
+    }
+    return data;
+  },
+
+  /**
+   * Validate password reset token
+   */
+  async validateResetToken(token: string): Promise<{
+    valid: boolean;
+    maskedEmail: string;
+    fullName: string;
+  }> {
+    const response = await api.get<ApiResponse<{
+      valid: boolean;
+      maskedEmail: string;
+      fullName: string;
+    }>>(`/auth/member/reset-status?token=${encodeURIComponent(token)}`);
+    const data = response.data.data;
+    if (!data) {
+      throw new Error("Invalid response received from server.");
+    }
+    return data;
+  },
+
+  /**
+   * Complete password reset with new password
+   */
+  async resetPassword(input: {
+    token: string;
+    password: string;
+    confirmPassword: string;
+  }): Promise<{ success: boolean; message: string }> {
+    const response = await api.post<ApiResponse<{
+      success: boolean;
+      message: string;
+    }>>("/auth/member/reset-password", input);
+    const data = response.data.data;
+    if (!data) {
+      throw new Error("Invalid response received from server.");
+    }
+    return data;
+  },
 };

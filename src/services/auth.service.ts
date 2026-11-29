@@ -15,6 +15,16 @@ export async function loginUser(input: LoginInput): Promise<AuthResult> {
     where: { email: input.email },
   });
 
+  // If user exists and is pending activation, guide them to activation
+  if (user && user.accountStatus === "PENDING_ACTIVATION") {
+    throw new AppError(
+      "Your account has not been activated yet. Please check your invitation email to activate your account.",
+      403,
+      undefined,
+      "ACCOUNT_PENDING_ACTIVATION"
+    );
+  }
+
   // Timing attack mitigation: always execute bcrypt compare even if user not found
   const passwordToCompare = user ? user.passwordHash : "$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012";
   const isMatch = await bcrypt.compare(input.password, passwordToCompare);
@@ -24,9 +34,22 @@ export async function loginUser(input: LoginInput): Promise<AuthResult> {
     throw new AppError("Invalid email or password.", 401, undefined, "INVALID_CREDENTIALS");
   }
 
-  // Check if account is active
-  if (!user.isActive) {
-    throw new AppError("Your account is currently inactive. Please contact the PG administrator.", 403, undefined, "ACCOUNT_INACTIVE");
+  if (user.accountStatus === "SUSPENDED") {
+    throw new AppError(
+      "Your account has been suspended. Please contact PG management.",
+      403,
+      undefined,
+      "ACCOUNT_SUSPENDED"
+    );
+  }
+
+  if (!user.isActive || user.accountStatus === "DEACTIVATED") {
+    throw new AppError(
+      "Your account is currently inactive. Please contact the PG administrator.",
+      403,
+      undefined,
+      "ACCOUNT_INACTIVE"
+    );
   }
 
   // Create sanitized user representation without passwordHash
@@ -37,6 +60,7 @@ export async function loginUser(input: LoginInput): Promise<AuthResult> {
     phone: user.phone,
     role: user.role,
     isActive: user.isActive,
+    accountStatus: user.accountStatus,
     tokenVersion: user.tokenVersion,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
@@ -71,6 +95,7 @@ export async function getUserProfile(userId: number): Promise<AuthenticatedUser>
       phone: true,
       role: true,
       isActive: true,
+      accountStatus: true,
       tokenVersion: true,
       createdAt: true,
       updatedAt: true,
@@ -124,6 +149,7 @@ export async function changeUserPassword(
       phone: true,
       role: true,
       isActive: true,
+      accountStatus: true,
       tokenVersion: true,
       createdAt: true,
       updatedAt: true,
